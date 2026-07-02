@@ -146,6 +146,20 @@ class MinutesUseCaseTest {
         assertEquals(
                 List.of(fixture.hostUserId, fixture.participantUserId),
                 mailCaptor.getValue().recipientUserIds());
+        assertEquals("[회의록 공유] 주간 회의", mailCaptor.getValue().subject());
+        assertEquals(
+                """
+                안녕하세요.
+
+                주간 회의 회의록을 공유드립니다.
+
+                [회의 요약]
+                회의 요약
+
+                [회의록 본문]
+                회의록 본문
+                """.trim(),
+                mailCaptor.getValue().body());
         assertEquals("MINUTES_SHARE", mailCaptor.getValue().bodyType());
         assertEquals("MEETING_MINUTES", mailCaptor.getValue().relatedResourceType());
         assertEquals(result.minutesId(), mailCaptor.getValue().relatedResourceId());
@@ -220,8 +234,7 @@ class MinutesUseCaseTest {
                 useCase.get(
                         fixture.meetingId,
                         fixture.reviewerUserId,
-                        fixture.organizationId,
-                        false);
+                        fixture.organizationId);
 
         assertEquals("DRAFT", result.status());
         assertEquals("회의 요약", result.summary());
@@ -244,15 +257,35 @@ class MinutesUseCaseTest {
                                 useCase.get(
                                         fixture.meetingId,
                                         UUID.randomUUID(),
-                                        fixture.organizationId,
-                                        false));
+                                        fixture.organizationId));
 
         assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
     }
 
     @Test
-    void adminCanGetMinutesWithoutParticipation() {
+    void nonReviewerParticipantCannotGetDraftMinutesBeforeApproval() {
         Fixture fixture = new Fixture();
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        BusinessException exception =
+                assertThrows(
+                        BusinessException.class,
+                        () ->
+                                useCase.get(
+                                        fixture.meetingId,
+                                        fixture.participantUserId,
+                                        fixture.organizationId));
+
+        assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
+    }
+
+    @Test
+    void participantCanGetApprovedMinutes() {
+        Fixture fixture = new Fixture();
+        fixture.repository.minutes =
+                fixture.repository.minutes.approve(fixture.reviewerUserId, fixture.now);
         GetMinutesUseCase useCase =
                 new GetMinutesUseCase(
                         fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
@@ -260,11 +293,10 @@ class MinutesUseCaseTest {
         MinutesResult result =
                 useCase.get(
                         fixture.meetingId,
-                        UUID.randomUUID(),
-                        fixture.organizationId,
-                        true);
+                        fixture.participantUserId,
+                        fixture.organizationId);
 
-        assertEquals("DRAFT", result.status());
+        assertEquals("APPROVED", result.status());
     }
 
     @Test

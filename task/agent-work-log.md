@@ -1605,3 +1605,22 @@
   Community tests now follow the current anonymous display policy: posts expect `글쓴이`, comments use per-post alias numbering, and like/comment use cases include the notification dispatch dependency required by the latest implementation.
 - Verification:
   Passed: `/bin/zsh -lc "GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:compileTestJava :app-api:compileTestJava --no-daemon --console=plain"`
+
+2026-07-02 minutes access policy hardening and share-mail body alignment
+
+- Purpose:
+  Align the minutes read policy with the agreed rule set: reviewer-only before approval, attendee-only after approval, no admin bypass, and shared mail acting as a notification rather than a new ACL source.
+  At the same time, make approved-minutes share mails send summary plus readable original body text without embedding a direct minutes link.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/minutes/GetMinutesUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/minutes/ApproveMinutesUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/minutes/MinutesUseCaseTest.java`,
+  `app-api/src/main/java/com/meetbowl/api/minutes/MinutesController.java`,
+  and this log.
+- Behavior:
+  Minutes detail reads no longer accept an admin-only bypass path; the caller must now be an actual meeting attendee, and the existing status rule still keeps non-reviewer attendees out until approval.
+  Before approval, only the designated reviewer can open the minutes; after approval/share, only meeting attendees can read them, even if a mail was sent separately.
+  Automatic approved-minutes share mail now contains the meeting title, summary, and text-extracted minutes body, and no longer includes `/app/minutes/{meetingId}` as a direct link body.
+- Verification:
+  Passed: `bash ./gradlew :application:test --tests com.meetbowl.application.minutes.MinutesUseCaseTest`
+  Passed: `bash ./gradlew :app-api:compileJava`
