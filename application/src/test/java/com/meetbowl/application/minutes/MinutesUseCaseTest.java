@@ -234,7 +234,8 @@ class MinutesUseCaseTest {
                 useCase.get(
                         fixture.meetingId,
                         fixture.reviewerUserId,
-                        fixture.organizationId);
+                        fixture.organizationId,
+                        false);
 
         assertEquals("DRAFT", result.status());
         assertEquals("회의 요약", result.summary());
@@ -257,7 +258,8 @@ class MinutesUseCaseTest {
                                 useCase.get(
                                         fixture.meetingId,
                                         UUID.randomUUID(),
-                                        fixture.organizationId));
+                                        fixture.organizationId,
+                                        false));
 
         assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
     }
@@ -276,7 +278,8 @@ class MinutesUseCaseTest {
                                 useCase.get(
                                         fixture.meetingId,
                                         fixture.participantUserId,
-                                        fixture.organizationId));
+                                        fixture.organizationId,
+                                        false));
 
         assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
     }
@@ -294,9 +297,27 @@ class MinutesUseCaseTest {
                 useCase.get(
                         fixture.meetingId,
                         fixture.participantUserId,
-                        fixture.organizationId);
+                        fixture.organizationId,
+                        false);
 
         assertEquals("APPROVED", result.status());
+    }
+
+    @Test
+    void adminCanGetMinutesWithoutParticipation() {
+        Fixture fixture = new Fixture();
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        MinutesResult result =
+                useCase.get(
+                        fixture.meetingId,
+                        UUID.randomUUID(),
+                        fixture.organizationId,
+                        true);
+
+        assertEquals("DRAFT", result.status());
     }
 
     @Test
