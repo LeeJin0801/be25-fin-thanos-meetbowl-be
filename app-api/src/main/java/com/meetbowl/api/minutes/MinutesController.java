@@ -51,8 +51,7 @@ public class MinutesController extends BaseController {
             @CurrentUser AuthenticatedUser user, @PathVariable UUID meetingId) {
         return ok(
                 MinutesResponse.from(
-                        getMinutesUseCase.get(
-                                meetingId, user.userId(), user.organizationId(), user.isAdmin())));
+                        getMinutesUseCase.get(meetingId, user.userId(), user.organizationId())));
     }
 
     @PatchMapping
