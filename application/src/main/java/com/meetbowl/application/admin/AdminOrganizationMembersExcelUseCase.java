@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.meetbowl.application.admin.excel.OrganizationMembersExcelRows.WorkbookRows;
 import com.meetbowl.application.admin.excel.OrganizationMembersExcelWorkbookMapper;
 import com.meetbowl.common.exception.BusinessException;
-import com.meetbowl.common.exception.ErrorCode;
 import com.meetbowl.domain.organization.Department;
 import com.meetbowl.domain.organization.DepartmentRepositoryPort;
 import com.meetbowl.domain.organization.Position;
@@ -60,7 +59,10 @@ public class AdminOrganizationMembersExcelUseCase {
                 departmentRepositoryPort.findAllForExcelExport().stream()
                         .filter(department -> adminAffiliateId.equals(department.affiliateId()))
                         .toList();
-        Set<UUID> departmentIds = departments.stream().map(Department::id).collect(java.util.stream.Collectors.toSet());
+        Set<UUID> departmentIds =
+                departments.stream()
+                        .map(Department::id)
+                        .collect(java.util.stream.Collectors.toSet());
         List<Team> teams =
                 teamRepositoryPort.findAllForExcelExport().stream()
                         .filter(team -> departmentIds.contains(team.departmentId()))
@@ -70,14 +72,17 @@ public class AdminOrganizationMembersExcelUseCase {
                         .filter(position -> adminAffiliateId.equals(position.affiliateId()))
                         .toList();
         List<User> users =
-                userRepositoryPort.findAllForExcelExportByRoles(Set.of(UserRole.USER))
-                        .stream()
+                userRepositoryPort.findAllForExcelExportByRoles(Set.of(UserRole.USER)).stream()
                         .filter(user -> adminAffiliateId.equals(user.affiliateId()))
                         .toList();
         java.util.Map<UUID, String> departmentNames =
-                departments.stream().collect(java.util.stream.Collectors.toMap(Department::id, Department::name));
+                departments.stream()
+                        .collect(
+                                java.util.stream.Collectors.toMap(
+                                        Department::id, Department::name));
         java.util.Map<UUID, String> positionNames =
-                positions.stream().collect(java.util.stream.Collectors.toMap(Position::id, Position::name));
+                positions.stream()
+                        .collect(java.util.stream.Collectors.toMap(Position::id, Position::name));
 
         byte[] bytes =
                 workbookMapper.write(
@@ -98,11 +103,16 @@ public class AdminOrganizationMembersExcelUseCase {
                                                         new TeamRow(
                                                                 0,
                                                                 team.id().toString(),
-                                                                        departments.stream()
-                                                                                .filter(item -> item.id().equals(team.departmentId()))
-                                                                                .map(Department::name)
-                                                                                .findFirst()
-                                                                                .orElse(null),
+                                                                departments.stream()
+                                                                        .filter(
+                                                                                item ->
+                                                                                        item.id()
+                                                                                                .equals(
+                                                                                                        team
+                                                                                                                .departmentId()))
+                                                                        .map(Department::name)
+                                                                        .findFirst()
+                                                                        .orElse(null),
                                                                 team.name(),
                                                                 stringify(team.sortOrder()),
                                                                 team.status().name()))
@@ -128,15 +138,15 @@ public class AdminOrganizationMembersExcelUseCase {
                                                                 user.email(),
                                                                 departmentNames.get(
                                                                         user.departmentId()),
-                                                                resolveTeamName(teams, user.teamId()),
+                                                                resolveTeamName(
+                                                                        teams, user.teamId()),
                                                                 positionNames.get(
                                                                         user.positionId()),
                                                                 user.status().name()))
                                         .toList()));
         String fileName =
                 OrganizationMembersExcelWorkbookMapper.FILE_NAME.replace(
-                        ".xlsx",
-                        "_" + sanitizeFileName(adminAffiliateId.toString()) + ".xlsx");
+                        ".xlsx", "_" + sanitizeFileName(adminAffiliateId.toString()) + ".xlsx");
         return new ExportResult(fileName, bytes);
     }
 

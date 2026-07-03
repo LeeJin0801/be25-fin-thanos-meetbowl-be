@@ -21,8 +21,7 @@ import com.meetbowl.domain.user.UserRepositoryPort;
 
 /** 회의·참석자·사용자·Final Transcript를 AI 내부 Context 한 건으로 조립한다. */
 @Repository
-public class JpaMinutesGenerationContextQueryAdapter
-        implements MinutesGenerationContextQueryPort {
+public class JpaMinutesGenerationContextQueryAdapter implements MinutesGenerationContextQueryPort {
 
     private final MeetingRepositoryPort meetingRepositoryPort;
     private final MeetingAttendeeRepositoryPort attendeeRepositoryPort;
@@ -51,9 +50,13 @@ public class JpaMinutesGenerationContextQueryAdapter
                 transcriptRepositoryPort.findAllByMeetingIdOrderBySequence(meeting.id());
         Map<UUID, User> users =
                 attendees.stream()
-                        .map(attendee -> userRepositoryPort.findById(attendee.userId()).orElse(null))
+                        .map(
+                                attendee ->
+                                        userRepositoryPort.findById(attendee.userId()).orElse(null))
                         .filter(java.util.Objects::nonNull)
-                        .collect(Collectors.toMap(User::id, Function.identity(), (left, right) -> left));
+                        .collect(
+                                Collectors.toMap(
+                                        User::id, Function.identity(), (left, right) -> left));
         User host = userRepositoryPort.findById(meeting.hostUserId()).orElse(null);
         UUID organizationId = host == null ? null : host.affiliateId();
         UUID reviewerUserId =
@@ -71,8 +74,7 @@ public class JpaMinutesGenerationContextQueryAdapter
                                         new MinutesGenerationContext.Participant(
                                                 user.id(), user.name(), null))
                         .toList();
-        String rawTranscript =
-                FinalTranscriptTextAssembler.assemble(transcriptSegments);
+        String rawTranscript = FinalTranscriptTextAssembler.assemble(transcriptSegments);
         return new MinutesGenerationContext(
                 meeting.id(),
                 organizationId,

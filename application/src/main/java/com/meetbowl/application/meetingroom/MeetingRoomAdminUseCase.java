@@ -138,8 +138,7 @@ public class MeetingRoomAdminUseCase {
                                         new BusinessException(
                                                 ErrorCode.COMMON_NOT_FOUND, "사이트를 찾을 수 없습니다."));
         if (!Objects.equals(site.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회의실은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회의실은 관리할 수 없습니다.");
         }
     }
 }

@@ -9,7 +9,8 @@ public record ExternalMailRecipient(String name, String email) {
     public ExternalMailRecipient {
         String normalizedEmail = email == null ? "" : email.trim();
         if (normalizedEmail.isBlank() || !normalizedEmail.contains("@")) {
-            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "외부 수신자 이메일 형식이 올바르지 않습니다.");
+            throw new BusinessException(
+                    ErrorCode.COMMON_INVALID_REQUEST, "외부 수신자 이메일 형식이 올바르지 않습니다.");
         }
         email = normalizedEmail;
 

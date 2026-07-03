@@ -44,7 +44,9 @@ public class JpaUserRepositoryAdapter implements UserRepositoryPort {
 
     @Override
     public Optional<User> findById(UUID userId) {
-        return springDataUserRepository.findByIdAndDeletedAtIsNull(userId).map(UserEntity::toDomain);
+        return springDataUserRepository
+                .findByIdAndDeletedAtIsNull(userId)
+                .map(UserEntity::toDomain);
     }
 
     @Override
@@ -62,12 +64,16 @@ public class JpaUserRepositoryAdapter implements UserRepositoryPort {
 
     @Override
     public Optional<User> findByLoginId(String loginId) {
-        return springDataUserRepository.findByLoginIdAndDeletedAtIsNull(loginId).map(UserEntity::toDomain);
+        return springDataUserRepository
+                .findByLoginIdAndDeletedAtIsNull(loginId)
+                .map(UserEntity::toDomain);
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return springDataUserRepository.findByEmailAndDeletedAtIsNull(email).map(UserEntity::toDomain);
+        return springDataUserRepository
+                .findByEmailAndDeletedAtIsNull(email)
+                .map(UserEntity::toDomain);
     }
 
     @Override

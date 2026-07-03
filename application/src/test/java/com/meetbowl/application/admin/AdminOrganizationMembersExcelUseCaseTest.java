@@ -146,7 +146,8 @@ class AdminOrganizationMembersExcelUseCaseTest {
                                                                 "서비스개발본부",
                                                                 "2",
                                                                 "ACTIVE"),
-                                                        new DepartmentRow(0, "", "경영지원부", "1", "ACTIVE")),
+                                                        new DepartmentRow(
+                                                                0, "", "경영지원부", "1", "ACTIVE")),
                                                 List.of(
                                                         new TeamRow(
                                                                 0,
@@ -155,7 +156,9 @@ class AdminOrganizationMembersExcelUseCaseTest {
                                                                 "플랫폼아키텍처팀",
                                                                 "3",
                                                                 "ACTIVE"),
-                                                        new TeamRow(0, "", "경영지원부", "운영관리팀", "1", "ACTIVE")),
+                                                        new TeamRow(
+                                                                0, "", "경영지원부", "운영관리팀", "1",
+                                                                "ACTIVE")),
                                                 List.of(
                                                         new PositionRow(
                                                                 0,
@@ -163,7 +166,8 @@ class AdminOrganizationMembersExcelUseCaseTest {
                                                                 "과장",
                                                                 "4",
                                                                 "ACTIVE"),
-                                                        new PositionRow(0, "", "부장", "5", "ACTIVE")),
+                                                        new PositionRow(
+                                                                0, "", "부장", "5", "ACTIVE")),
                                                 List.of(
                                                         new UserRow(
                                                                 0,
@@ -249,14 +253,7 @@ class AdminOrganizationMembersExcelUseCaseTest {
         WorkbookRows rows =
                 new WorkbookRows(
                         List.of(new DepartmentRow(0, "", "서비스개발부", "1", "ACTIVE")),
-                        List.of(
-                                new TeamRow(
-                                        0,
-                                        "",
-                                        "서비스개발부",
-                                        "플랫폼개발팀",
-                                        "1",
-                                        "ACTIVE")),
+                        List.of(new TeamRow(0, "", "서비스개발부", "플랫폼개발팀", "1", "ACTIVE")),
                         List.of(new PositionRow(0, "", "대리", "1", "ACTIVE")),
                         List.of(
                                 new UserRow(
@@ -379,8 +376,7 @@ class AdminOrganizationMembersExcelUseCaseTest {
         departmentRepository.save(
                 department(OTHER_DEPARTMENT_ID, OTHER_AFFILIATE_ID, "서비스개발부", "OD001", 1));
         teamRepository.save(team(OTHER_TEAM_ID, OTHER_DEPARTMENT_ID, "플랫폼개발팀", "OT001", 1));
-        positionRepository.save(
-                position(OTHER_POSITION_ID, OTHER_AFFILIATE_ID, "대리", "OP001", 1));
+        positionRepository.save(position(OTHER_POSITION_ID, OTHER_AFFILIATE_ID, "대리", "OP001", 1));
 
         AdminOrganizationMembersExcelUseCase.ImportResult result =
                 useCase.importExcel(
@@ -392,14 +388,11 @@ class AdminOrganizationMembersExcelUseCaseTest {
                                                                 0, "", "서비스개발부", "2", "ACTIVE")),
                                                 List.of(
                                                         new TeamRow(
-                                                                0,
-                                                                "",
-                                                                "서비스개발부",
-                                                                "플랫폼개발팀",
-                                                                "3",
+                                                                0, "", "서비스개발부", "플랫폼개발팀", "3",
                                                                 "ACTIVE")),
                                                 List.of(
-                                                        new PositionRow(0, "", "대리", "4", "ACTIVE")),
+                                                        new PositionRow(
+                                                                0, "", "대리", "4", "ACTIVE")),
                                                 List.of(
                                                         new UserRow(
                                                                 0,
@@ -446,7 +439,8 @@ class AdminOrganizationMembersExcelUseCaseTest {
                         .filter(
                                 item ->
                                         item.name().equals("플랫폼개발팀")
-                                                && item.departmentId().equals(createdDepartment.id()))
+                                                && item.departmentId()
+                                                        .equals(createdDepartment.id()))
                         .findFirst()
                         .orElseThrow();
         Position createdPosition =
@@ -459,9 +453,15 @@ class AdminOrganizationMembersExcelUseCaseTest {
                         .orElseThrow();
         User createdUser = userRepository.findByLoginId("scoped-user").orElseThrow();
 
-        assertEquals(OTHER_AFFILIATE_ID, departmentRepository.findById(OTHER_DEPARTMENT_ID).orElseThrow().affiliateId());
-        assertEquals(OTHER_DEPARTMENT_ID, teamRepository.findById(OTHER_TEAM_ID).orElseThrow().departmentId());
-        assertEquals(OTHER_AFFILIATE_ID, positionRepository.findById(OTHER_POSITION_ID).orElseThrow().affiliateId());
+        assertEquals(
+                OTHER_AFFILIATE_ID,
+                departmentRepository.findById(OTHER_DEPARTMENT_ID).orElseThrow().affiliateId());
+        assertEquals(
+                OTHER_DEPARTMENT_ID,
+                teamRepository.findById(OTHER_TEAM_ID).orElseThrow().departmentId());
+        assertEquals(
+                OTHER_AFFILIATE_ID,
+                positionRepository.findById(OTHER_POSITION_ID).orElseThrow().affiliateId());
         assertEquals(AFFILIATE_ID, createdUser.affiliateId());
         assertEquals(createdDepartment.id(), createdUser.departmentId());
         assertEquals(createdTeam.id(), createdUser.teamId());
@@ -488,7 +488,13 @@ class AdminOrganizationMembersExcelUseCaseTest {
 
     private AdminOrganizationMembersExcelUseCase.ImportCommand commandWithBytes(byte[] bytes) {
         return new AdminOrganizationMembersExcelUseCase.ImportCommand(
-                bytes, "organization-members.xlsx", AFFILIATE_ID, ADMIN_ID, "Admin", "127.0.0.1", "JUnit");
+                bytes,
+                "organization-members.xlsx",
+                AFFILIATE_ID,
+                ADMIN_ID,
+                "Admin",
+                "127.0.0.1",
+                "JUnit");
     }
 
     private byte[] workbookBytes(WorkbookRows rows) {
@@ -522,12 +528,14 @@ class AdminOrganizationMembersExcelUseCaseTest {
     }
 
     private Position position(UUID id, String name, String code, Integer sortOrder) {
-        return new Position(id, AFFILIATE_ID, name, code, ReferenceStatus.ACTIVE, sortOrder, NOW, NOW);
+        return new Position(
+                id, AFFILIATE_ID, name, code, ReferenceStatus.ACTIVE, sortOrder, NOW, NOW);
     }
 
     private Position position(
             UUID id, UUID affiliateId, String name, String code, Integer sortOrder) {
-        return new Position(id, affiliateId, name, code, ReferenceStatus.ACTIVE, sortOrder, NOW, NOW);
+        return new Position(
+                id, affiliateId, name, code, ReferenceStatus.ACTIVE, sortOrder, NOW, NOW);
     }
 
     private User user(UUID id, String loginId, String email, UserRole role, UserStatus status) {

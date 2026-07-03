@@ -11,7 +11,8 @@ import com.meetbowl.domain.auth.PasswordResetRequestRepositoryPort;
 import com.meetbowl.domain.auth.PasswordResetRequestStatus;
 
 @Repository
-public class JpaPasswordResetRequestRepositoryAdapter implements PasswordResetRequestRepositoryPort {
+public class JpaPasswordResetRequestRepositoryAdapter
+        implements PasswordResetRequestRepositoryPort {
 
     private final SpringDataPasswordResetRequestRepository repository;
 

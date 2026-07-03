@@ -42,10 +42,12 @@ public class MinutesListController extends BaseController {
 
     @GetMapping
     public ApiResponse<List<MinutesListItemResponse>> getMinutes(
-            @CurrentUser AuthenticatedUser user, @RequestParam(required = false) String keyword) {
+            @CurrentUser AuthenticatedUser user,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "false") boolean favoriteOnly) {
         return ok(
                 getMinutesListUseCase
-                        .execute(user.userId(), user.organizationId(), keyword)
+                        .execute(user.userId(), user.organizationId(), keyword, favoriteOnly)
                         .stream()
                         .map(MinutesListItemResponse::from)
                         .toList());

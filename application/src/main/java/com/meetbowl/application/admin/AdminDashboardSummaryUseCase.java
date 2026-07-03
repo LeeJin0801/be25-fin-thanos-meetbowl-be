@@ -28,8 +28,7 @@ public class AdminDashboardSummaryUseCase {
     private static final int RECENT_AUDIT_LOG_LIMIT = 5;
     private static final int HOURS_PER_DAY = 24;
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
-    private static final List<String> WEEKDAY_LABELS =
-            List.of("월", "화", "수", "목", "금", "토", "일");
+    private static final List<String> WEEKDAY_LABELS = List.of("월", "화", "수", "목", "금", "토", "일");
 
     private final AdminAuditLogQueryUseCase adminAuditLogQueryUseCase;
     private final MailRetentionPolicyUseCase mailRetentionPolicyUseCase;
@@ -125,9 +124,7 @@ public class AdminDashboardSummaryUseCase {
 
     private int inUseMeetingRoomCount(List<RoomStatusResult> roomStatuses) {
         return (int)
-                roomStatuses.stream()
-                        .filter(room -> isCurrentlyOccupied(room.status()))
-                        .count();
+                roomStatuses.stream().filter(room -> isCurrentlyOccupied(room.status())).count();
     }
 
     private int availableMeetingRoomCount(List<RoomStatusResult> roomStatuses) {
@@ -152,10 +149,7 @@ public class AdminDashboardSummaryUseCase {
             List<Meeting> meetings, Instant slotStart) {
         // 상세 점유 그래프는 "슬롯과 겹치는 회의실 수"를 보여줘야 하므로 별도 집계를 사용한다.
         return IntStream.range(0, HOURS_PER_DAY)
-                .mapToObj(
-                        hour ->
-                                occupancySlotUsage(
-                                        meetings, slotStart.plusSeconds(hour * 3600L)))
+                .mapToObj(hour -> occupancySlotUsage(meetings, slotStart.plusSeconds(hour * 3600L)))
                 .toList();
     }
 
@@ -243,10 +237,7 @@ public class AdminDashboardSummaryUseCase {
             SiteBuildingKey key, List<RoomStatusResult> rooms) {
         int totalRooms = rooms.size();
         int usedRooms =
-                (int)
-                        rooms.stream()
-                                .filter(room -> isCurrentlyOccupied(room.status()))
-                                .count();
+                (int) rooms.stream().filter(room -> isCurrentlyOccupied(room.status())).count();
         double usageRate = totalRooms == 0 ? 0.0 : (double) usedRooms / totalRooms;
         return new AdminDashboardSummaryResult.SiteBuildingUsageResult(
                 key.siteId(),

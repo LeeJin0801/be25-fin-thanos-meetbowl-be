@@ -21,8 +21,8 @@ import com.meetbowl.domain.meetingroom.SiteRepositoryPort;
 
 /**
  * 관리자 회의실 시간대 차단 등록/삭제/조회 UseCase다. 차단된 구간 {@code [startAt, endAt)}은 {@link
- * com.meetbowl.application.meeting.MeetingRoomReservationGuard}가 신규 예약을 막는다. 차단 등록 시점에 이미 활성 예약이 겹쳐 있으면 등록을
- * 거부한다(점검 시간에 회의가 남지 않도록). 회의실 행에 비관적 잠금을 걸어 동시 예약 요청과 직렬화한다.
+ * com.meetbowl.application.meeting.MeetingRoomReservationGuard}가 신규 예약을 막는다. 차단 등록 시점에 이미 활성 예약이 겹쳐
+ * 있으면 등록을 거부한다(점검 시간에 회의가 남지 않도록). 회의실 행에 비관적 잠금을 걸어 동시 예약 요청과 직렬화한다.
  *
  * <p>회의실 CRUD와 동일하게 {@code adminAffiliateId}가 주어지면 다른 계열사 회의실은 관리하지 못하도록 막는다(null이면 검사 생략).
  */
@@ -77,8 +77,7 @@ public class RoomBlockAdminUseCase {
                         .isEmpty();
         if (reservationExists) {
             throw new BusinessException(
-                    ErrorCode.MEETING_ROOM_ALREADY_RESERVED,
-                    "해당 시간대에 이미 예약이 있어 사용 제한할 수 없습니다.");
+                    ErrorCode.MEETING_ROOM_ALREADY_RESERVED, "해당 시간대에 이미 예약이 있어 사용 제한할 수 없습니다.");
         }
 
         return RoomBlockResult.of(roomBlockRepositoryPort.save(block));
@@ -136,8 +135,7 @@ public class RoomBlockAdminUseCase {
                                         new BusinessException(
                                                 ErrorCode.COMMON_NOT_FOUND, "사이트를 찾을 수 없습니다."));
         if (!Objects.equals(site.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회의실은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회의실은 관리할 수 없습니다.");
         }
     }
 }

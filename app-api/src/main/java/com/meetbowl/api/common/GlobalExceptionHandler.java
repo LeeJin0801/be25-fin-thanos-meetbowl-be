@@ -2,8 +2,8 @@ package com.meetbowl.api.common;
 
 import java.util.List;
 
-import jakarta.validation.ConstraintViolationException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -142,6 +142,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity.BodyBuilder failureResponse(ErrorCode errorCode) {
         // SSE처럼 handler mapping의 produces가 먼저 선택된 요청에서도 공통 실패 본문은 JSON으로 내려야 한다.
-        return ResponseEntity.status(errorCode.httpStatus()).contentType(MediaType.APPLICATION_JSON);
+        return ResponseEntity.status(errorCode.httpStatus())
+                .contentType(MediaType.APPLICATION_JSON);
     }
 }

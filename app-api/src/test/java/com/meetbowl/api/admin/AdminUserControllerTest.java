@@ -92,10 +92,7 @@ class AdminUserControllerTest {
                                           "activeUntil": "2026-12-31T23:59:59Z"
                                         }
                                         """
-                                                .formatted(
-                                                        DEPARTMENT_ID,
-                                                        TEAM_ID,
-                                                        POSITION_ID)))
+                                                .formatted(DEPARTMENT_ID, TEAM_ID, POSITION_ID)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.temporaryPassword").value("1234"))

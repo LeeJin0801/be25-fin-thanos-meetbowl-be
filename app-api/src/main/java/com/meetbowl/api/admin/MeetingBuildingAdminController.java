@@ -49,8 +49,7 @@ public class MeetingBuildingAdminController extends BaseController {
     /** 건물 등록. */
     @PostMapping
     public ResponseEntity<ApiResponse<BuildingResponse>> createBuilding(
-            @CurrentUser AuthenticatedUser admin,
-            @Valid @RequestBody BuildingRequest request) {
+            @CurrentUser AuthenticatedUser admin, @Valid @RequestBody BuildingRequest request) {
         return created(
                 BuildingResponse.from(
                         buildingAdminUseCase.create(

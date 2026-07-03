@@ -36,12 +36,12 @@ class DownloadMailAttachmentUseCaseTest {
         byte[] content = "attachment-content".getBytes();
         ByteArrayInputStream inputStream = new ByteArrayInputStream(content);
         Mail mail = createMail(mailId, senderUserId, recipientUserId, attachmentId);
-        StubObjectStorage storage = new StubObjectStorage(new StoredObject(inputStream, "application/pdf", 18));
+        StubObjectStorage storage =
+                new StubObjectStorage(new StoredObject(inputStream, "application/pdf", 18));
         DownloadMailAttachmentUseCase useCase =
                 new DownloadMailAttachmentUseCase(new StubMailRepository(mail), storage);
 
-        MailAttachmentDownloadResult result =
-                useCase.execute(mailId, attachmentId, senderUserId);
+        MailAttachmentDownloadResult result = useCase.execute(mailId, attachmentId, senderUserId);
 
         assertEquals("minutes.pdf", result.originalFileName());
         assertEquals("application/pdf", result.contentType());

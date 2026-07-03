@@ -129,8 +129,7 @@ class JpaUserRepositoryAdapterTest {
     void findPageSupportsPartialSearchAcrossUserOrganizationAndRoleFields() {
         assertThat(loginIds(adapter.findPage("\uC9F1", 1, 20))).contains("zzanggu");
         assertThat(loginIds(adapter.findPage("ADMIN@LOCAL", 1, 20))).contains("admin-user");
-        assertThat(loginIds(adapter.findPage("service", 1, 20)))
-                .contains("zzanggu", "admin-user");
+        assertThat(loginIds(adapter.findPage("service", 1, 20))).contains("zzanggu", "admin-user");
         assertThat(loginIds(adapter.findPage("assistant", 1, 20)))
                 .contains("zzanggu", "admin-user");
         assertThat(loginIds(adapter.findPage("ADMIN", 1, 20))).contains("admin-user");
@@ -211,7 +210,8 @@ class JpaUserRepositoryAdapterTest {
     }
 
     private Position position(String name) {
-        return new Position(POSITION_ID, AFFILIATE_ID, name, "POS", ReferenceStatus.ACTIVE, 1, NOW, NOW);
+        return new Position(
+                POSITION_ID, AFFILIATE_ID, name, "POS", ReferenceStatus.ACTIVE, 1, NOW, NOW);
     }
 
     private User user(

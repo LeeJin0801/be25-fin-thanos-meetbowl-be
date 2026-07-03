@@ -158,7 +158,8 @@ class MinutesUseCaseTest {
 
                 [회의록 본문]
                 회의록 본문
-                """.trim(),
+                """
+                        .trim(),
                 mailCaptor.getValue().body());
         assertEquals("MINUTES_SHARE", mailCaptor.getValue().bodyType());
         assertEquals("MEETING_MINUTES", mailCaptor.getValue().relatedResourceType());
@@ -232,10 +233,7 @@ class MinutesUseCaseTest {
 
         MinutesResult result =
                 useCase.get(
-                        fixture.meetingId,
-                        fixture.reviewerUserId,
-                        fixture.organizationId,
-                        false);
+                        fixture.meetingId, fixture.reviewerUserId, fixture.organizationId, false);
 
         assertEquals("DRAFT", result.status());
         assertEquals("회의 요약", result.summary());
@@ -311,11 +309,7 @@ class MinutesUseCaseTest {
                         fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
 
         MinutesResult result =
-                useCase.get(
-                        fixture.meetingId,
-                        UUID.randomUUID(),
-                        fixture.organizationId,
-                        true);
+                useCase.get(fixture.meetingId, UUID.randomUUID(), fixture.organizationId, true);
 
         assertEquals("DRAFT", result.status());
     }
@@ -511,7 +505,8 @@ class MinutesUseCaseTest {
 
         @Override
         public List<MeetingAttendee> findByMeetingIds(java.util.Collection<UUID> meetingIds) {
-            return meetingIds.stream().flatMap(meetingId -> findByMeetingId(meetingId).stream())
+            return meetingIds.stream()
+                    .flatMap(meetingId -> findByMeetingId(meetingId).stream())
                     .toList();
         }
 

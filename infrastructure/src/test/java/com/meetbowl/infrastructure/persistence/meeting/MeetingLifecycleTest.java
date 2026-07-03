@@ -23,8 +23,8 @@ import com.meetbowl.application.meeting.CancelMeetingUseCase;
 import com.meetbowl.application.meeting.CreateMeetingCommand;
 import com.meetbowl.application.meeting.CreateMeetingUseCase;
 import com.meetbowl.application.meeting.GetMeetingUseCase;
-import com.meetbowl.application.meeting.MeetingAttendeeWriter;
 import com.meetbowl.application.meeting.MeetingAttendeeOverlapGuard;
+import com.meetbowl.application.meeting.MeetingAttendeeWriter;
 import com.meetbowl.application.meeting.MeetingExternalInviteeSyncService;
 import com.meetbowl.application.meeting.MeetingListFilter;
 import com.meetbowl.application.meeting.MeetingResult;
@@ -40,11 +40,11 @@ import com.meetbowl.domain.meeting.MeetingRepositoryPort;
 import com.meetbowl.domain.meetingroom.MeetingRoom;
 import com.meetbowl.domain.meetingroom.MeetingRoomRepositoryPort;
 import com.meetbowl.infrastructure.config.InfrastructureConfig;
+import com.meetbowl.infrastructure.persistence.meetingroom.JpaBuildingRepositoryAdapter;
 import com.meetbowl.infrastructure.persistence.meetingroom.JpaMeetingRoomRepositoryAdapter;
 import com.meetbowl.infrastructure.persistence.meetingroom.JpaRoomBlockRepositoryAdapter;
-import com.meetbowl.infrastructure.persistence.meetingroom.MeetingRoomJpaConfig;
-import com.meetbowl.infrastructure.persistence.meetingroom.JpaBuildingRepositoryAdapter;
 import com.meetbowl.infrastructure.persistence.meetingroom.JpaSiteRepositoryAdapter;
+import com.meetbowl.infrastructure.persistence.meetingroom.MeetingRoomJpaConfig;
 import com.meetbowl.infrastructure.persistence.meetingroom.SpringDataMeetingRoomRepository;
 
 /** 회의 조회/수정/취소 UseCase의 동작과 권한·겹침 규칙을 실제 DB(H2)로 검증한다. */
@@ -89,7 +89,18 @@ class MeetingLifecycleTest {
     private MeetingResult createRoomMeeting(UUID roomId, UUID hostId, Instant start, Instant end) {
         return createMeetingUseCase.execute(
                 new CreateMeetingCommand(
-                        "회의", start, end, hostId, ORGANIZATION_ID, roomId, null, null, null, null, null, null));
+                        "회의",
+                        start,
+                        end,
+                        hostId,
+                        ORGANIZATION_ID,
+                        roomId,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null));
     }
 
     @Test
@@ -172,7 +183,18 @@ class MeetingLifecycleTest {
         UUID invitee = UUID.randomUUID();
         createMeetingUseCase.execute(
                 new CreateMeetingCommand(
-                        "초대 회의", START, END, host, ORGANIZATION_ID, null, null, null, List.of(invitee), null, null, null));
+                        "초대 회의",
+                        START,
+                        END,
+                        host,
+                        ORGANIZATION_ID,
+                        null,
+                        null,
+                        null,
+                        List.of(invitee),
+                        null,
+                        null,
+                        null));
 
         // 초대된 사람: 초대 탭 1건, 주최 탭 0건
         assertThat(getMeetingUseCase.getMyMeetings(invitee, MeetingListFilter.INVITED, null, null))
@@ -262,7 +284,18 @@ class MeetingLifecycleTest {
         MeetingResult created =
                 createMeetingUseCase.execute(
                         new CreateMeetingCommand(
-                                "원격 회의", START, END, host, ORGANIZATION_ID, null, null, null, null, null, null, null));
+                                "원격 회의",
+                                START,
+                                END,
+                                host,
+                                ORGANIZATION_ID,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null));
 
         MeetingResult updated =
                 updateMeetingUseCase.execute(
@@ -444,7 +477,18 @@ class MeetingLifecycleTest {
         MeetingResult created =
                 createMeetingUseCase.execute(
                         new CreateMeetingCommand(
-                                "회의", START, END, host, ORGANIZATION_ID, roomId, null, null, List.of(a), null, a, null));
+                                "회의",
+                                START,
+                                END,
+                                host,
+                                ORGANIZATION_ID,
+                                roomId,
+                                null,
+                                null,
+                                List.of(a),
+                                null,
+                                a,
+                                null));
 
         // 검토자(outsider)가 참석자 목록[a]에 없음 → 거부
         BusinessException exception =

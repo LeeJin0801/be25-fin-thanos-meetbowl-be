@@ -47,9 +47,9 @@ import com.meetbowl.api.mail.dto.SendMailResponse;
 import com.meetbowl.application.mail.BackupMailsUseCase;
 import com.meetbowl.application.mail.ChangeMailReadStatusUseCase;
 import com.meetbowl.application.mail.DownloadMailAttachmentUseCase;
-import com.meetbowl.application.mail.MailAttachmentDownloadResult;
 import com.meetbowl.application.mail.GetMailDetailUseCase;
 import com.meetbowl.application.mail.ListMailUseCase;
+import com.meetbowl.application.mail.MailAttachmentDownloadResult;
 import com.meetbowl.application.mail.MoveMailToTrashUseCase;
 import com.meetbowl.application.mail.PermanentlyDeleteMailUseCase;
 import com.meetbowl.application.mail.RestoreMailUseCase;
@@ -151,7 +151,9 @@ public class MailController extends BaseController {
                 }
                 attachments.add(
                         new SendMailCommand.AttachmentUpload(
-                                file.getOriginalFilename(), file.getContentType(), readBytes(file)));
+                                file.getOriginalFilename(),
+                                file.getContentType(),
+                                readBytes(file)));
             }
         }
         SendMailCommand command =

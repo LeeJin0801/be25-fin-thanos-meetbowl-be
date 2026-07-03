@@ -60,8 +60,12 @@ class InitializeLocalAccountsUseCaseTest {
         assertEquals(UserRole.USER, captor.getAllValues().get(2).role());
         assertEquals("admin", captor.getAllValues().get(0).loginId());
         assertEquals("한화 시스템 관리자", captor.getAllValues().get(0).name());
-        assertEquals(captor.getAllValues().get(0).affiliateId(), captor.getAllValues().get(1).affiliateId());
-        assertEquals(captor.getAllValues().get(0).affiliateId(), captor.getAllValues().get(2).affiliateId());
+        assertEquals(
+                captor.getAllValues().get(0).affiliateId(),
+                captor.getAllValues().get(1).affiliateId());
+        assertEquals(
+                captor.getAllValues().get(0).affiliateId(),
+                captor.getAllValues().get(2).affiliateId());
     }
 
     @Test

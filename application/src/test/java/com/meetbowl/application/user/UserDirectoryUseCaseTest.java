@@ -91,7 +91,14 @@ class UserDirectoryUseCaseTest {
                         NOW));
         positionRepository.save(
                 new Position(
-                        POSITION_ID, AFFILIATE_ID, "Position", "POS", ReferenceStatus.ACTIVE, 1, NOW, NOW));
+                        POSITION_ID,
+                        AFFILIATE_ID,
+                        "Position",
+                        "POS",
+                        ReferenceStatus.ACTIVE,
+                        1,
+                        NOW,
+                        NOW));
         affiliateRepository.save(
                 new Affiliate(
                         AFFILIATE2_ID,
@@ -756,7 +763,9 @@ class UserDirectoryUseCaseTest {
         @Override
         public List<Position> findAllByAffiliateId(UUID affiliateId) {
             return positions.values().stream()
-                    .filter(position -> java.util.Objects.equals(position.affiliateId(), affiliateId))
+                    .filter(
+                            position ->
+                                    java.util.Objects.equals(position.affiliateId(), affiliateId))
                     .toList();
         }
 
