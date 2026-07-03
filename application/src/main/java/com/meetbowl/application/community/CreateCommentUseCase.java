@@ -10,10 +10,10 @@ import com.meetbowl.application.notification.DispatchNotificationUseCase;
 import com.meetbowl.common.exception.BusinessException;
 import com.meetbowl.common.exception.ErrorCode;
 import com.meetbowl.domain.community.Comment;
+import com.meetbowl.domain.community.CommentRepositoryPort;
 import com.meetbowl.domain.community.CommunityCommentListItem;
 import com.meetbowl.domain.community.CommunityCommentQueryPort;
 import com.meetbowl.domain.community.Post;
-import com.meetbowl.domain.community.CommentRepositoryPort;
 import com.meetbowl.domain.community.PostRepositoryPort;
 import com.meetbowl.domain.notification.NotificationResourceType;
 import com.meetbowl.domain.notification.NotificationType;
@@ -21,8 +21,8 @@ import com.meetbowl.domain.notification.NotificationType;
 /**
  * 댓글 등록 UseCase다.
  *
- * <p>흐름: (1) 대상 게시글이 존재하는지 확인한다(없거나 삭제됐으면 404로 거부). (2) 댓글을 저장한다(내용 필수 검증은 도메인 {@link Comment#create}
- * 에서 수행). (3) 저장 후 해당 게시글의 현재 댓글 순서를 기준으로 작성자 표기를 계산한다.
+ * <p>흐름: (1) 대상 게시글이 존재하는지 확인한다(없거나 삭제됐으면 404로 거부). (2) 댓글을 저장한다(내용 필수 검증은 도메인 {@link
+ * Comment#create} 에서 수행). (3) 저장 후 해당 게시글의 현재 댓글 순서를 기준으로 작성자 표기를 계산한다.
  *
  * <p>게시글의 댓글 수(commentCount)는 별도 카운터 컬럼이 아니라 댓글 행 수를 그때그때 집계해 산출하므로(목록/상세의 COUNT 쿼리), 댓글을 저장하면 카운트
  * 정합성이 자동으로 유지된다 — 따로 증가시킬 값이 없다.
@@ -66,7 +66,8 @@ public class CreateCommentUseCase {
                         Comment.create(
                                 command.postId(), command.content(), command.authorUserId()));
 
-        List<CommunityCommentListItem> comments = communityCommentQueryPort.findByPostId(command.postId());
+        List<CommunityCommentListItem> comments =
+                communityCommentQueryPort.findByPostId(command.postId());
         String authorAlias =
                 communityAliasPolicy.commentAuthorAlias(
                         post.authorUserId(), command.authorUserId(), comments);

@@ -52,7 +52,15 @@ public class OrganizationMembersExcelWorkbookMapper {
     private static final List<String> POSITION_COLUMNS =
             List.of("positionId", "positionName", "sortNumber", "status");
     private static final List<String> USER_COLUMNS =
-            List.of("userId", "loginId", "name", "email", "departmentName", "teamName", "positionName", "status");
+            List.of(
+                    "userId",
+                    "loginId",
+                    "name",
+                    "email",
+                    "departmentName",
+                    "teamName",
+                    "positionName",
+                    "status");
 
     public byte[] write(WorkbookRows rows) {
         try (Workbook workbook = new XSSFWorkbook();
@@ -72,7 +80,11 @@ public class OrganizationMembersExcelWorkbookMapper {
 
     public WorkbookRows read(byte[] fileBytes) {
         try (Workbook workbook = new XSSFWorkbook(new ByteArrayInputStream(fileBytes))) {
-            return new WorkbookRows(readDepartments(workbook), readTeams(workbook), readPositions(workbook), readUsers(workbook));
+            return new WorkbookRows(
+                    readDepartments(workbook),
+                    readTeams(workbook),
+                    readPositions(workbook),
+                    readUsers(workbook));
         } catch (BusinessException exception) {
             throw exception;
         } catch (IOException exception) {
@@ -160,7 +172,8 @@ public class OrganizationMembersExcelWorkbookMapper {
     private Sheet requireSheet(Workbook workbook, String sheetName) {
         Sheet sheet = workbook.getSheet(sheetName);
         if (sheet == null) {
-            throw validationFailure(List.of(new ErrorDetail(sheetName, null, "sheetName", "필수 시트가 없습니다.")));
+            throw validationFailure(
+                    List.of(new ErrorDetail(sheetName, null, "sheetName", "필수 시트가 없습니다.")));
         }
         return sheet;
     }
@@ -179,7 +192,8 @@ public class OrganizationMembersExcelWorkbookMapper {
         List<ErrorDetail> details = new ArrayList<>();
         for (String column : requiredColumns) {
             if (!columns.containsKey(column)) {
-                details.add(new ErrorDetail(sheetName, HEADER_ROW_INDEX + 1, column, "필수 컬럼이 없습니다."));
+                details.add(
+                        new ErrorDetail(sheetName, HEADER_ROW_INDEX + 1, column, "필수 컬럼이 없습니다."));
             }
         }
         if (!details.isEmpty()) {
@@ -213,14 +227,74 @@ public class OrganizationMembersExcelWorkbookMapper {
     private void writeGuideSheet(Workbook workbook, Styles styles) {
         Sheet sheet = workbook.createSheet(GUIDE_SHEET);
         writeRow(sheet, 0, styles.titleStyle(), "Meetbowl 조직/회원 일괄 등록·수정 엑셀 양식");
-        writeRow(sheet, 1, styles.defaultStyle(), "현재 관리자 소속 계열사에 속한 부서, 팀, 직급, 회원 정보를 한 번에 등록·수정하기 위한 템플릿입니다.");
-        writeRow(sheet, 2, styles.headerStyle(HeaderTone.REQUIRED), "구분", "내용", "필수 여부", "입력 예시", "주의");
-        writeRow(sheet, 3, styles.defaultStyle(), "전체", "엑셀에 없는 기존 데이터는 삭제되지 않습니다.", "필수", "-", "삭제 기능은 이번 범위에서 제외");
-        writeRow(sheet, 4, styles.defaultStyle(), "전체", "id 컬럼은 기존 데이터 식별용입니다.", "선택", "UUID", "신규 생성 시 비워둬도 됨");
-        writeRow(sheet, 5, styles.defaultStyle(), "부서", "계열사에 속한 부서를 입력합니다.", "필수", "서비스개발부 / 1 / ACTIVE", "sortNumber 필수");
-        writeRow(sheet, 6, styles.defaultStyle(), "팀", "부서 하위 팀을 입력합니다.", "필수", "서비스개발부 / 플랫폼개발팀 / 1 / ACTIVE", "sortNumber 필수");
-        writeRow(sheet, 7, styles.defaultStyle(), "직급", "직급 이름과 순서를 입력합니다.", "필수", "부장 / 3 / ACTIVE", "sortNumber 필수");
-        writeRow(sheet, 8, styles.defaultStyle(), "회원", "비밀번호 없이 로그인 ID, 조직, 상태를 입력합니다.", "필수", "user01 / ACTIVE", "신규 회원은 초기 비밀번호 1234 사용");
+        writeRow(
+                sheet,
+                1,
+                styles.defaultStyle(),
+                "현재 관리자 소속 계열사에 속한 부서, 팀, 직급, 회원 정보를 한 번에 등록·수정하기 위한 템플릿입니다.");
+        writeRow(
+                sheet,
+                2,
+                styles.headerStyle(HeaderTone.REQUIRED),
+                "구분",
+                "내용",
+                "필수 여부",
+                "입력 예시",
+                "주의");
+        writeRow(
+                sheet,
+                3,
+                styles.defaultStyle(),
+                "전체",
+                "엑셀에 없는 기존 데이터는 삭제되지 않습니다.",
+                "필수",
+                "-",
+                "삭제 기능은 이번 범위에서 제외");
+        writeRow(
+                sheet,
+                4,
+                styles.defaultStyle(),
+                "전체",
+                "id 컬럼은 기존 데이터 식별용입니다.",
+                "선택",
+                "UUID",
+                "신규 생성 시 비워둬도 됨");
+        writeRow(
+                sheet,
+                5,
+                styles.defaultStyle(),
+                "부서",
+                "계열사에 속한 부서를 입력합니다.",
+                "필수",
+                "서비스개발부 / 1 / ACTIVE",
+                "sortNumber 필수");
+        writeRow(
+                sheet,
+                6,
+                styles.defaultStyle(),
+                "팀",
+                "부서 하위 팀을 입력합니다.",
+                "필수",
+                "서비스개발부 / 플랫폼개발팀 / 1 / ACTIVE",
+                "sortNumber 필수");
+        writeRow(
+                sheet,
+                7,
+                styles.defaultStyle(),
+                "직급",
+                "직급 이름과 순서를 입력합니다.",
+                "필수",
+                "부장 / 3 / ACTIVE",
+                "sortNumber 필수");
+        writeRow(
+                sheet,
+                8,
+                styles.defaultStyle(),
+                "회원",
+                "비밀번호 없이 로그인 ID, 조직, 상태를 입력합니다.",
+                "필수",
+                "user01 / ACTIVE",
+                "신규 회원은 초기 비밀번호 1234 사용");
         autosize(sheet, 5);
     }
 
@@ -228,7 +302,11 @@ public class OrganizationMembersExcelWorkbookMapper {
         Sheet sheet = workbook.createSheet(DEPARTMENT_SHEET);
         writeRow(sheet, 0, styles.titleStyle(), "부서");
         writeRow(sheet, 1, styles.defaultStyle(), "계열사 하위 부서를 등록·수정합니다. sortNumber는 화면 표시 순서입니다.");
-        writeRow(sheet, 2, styles.defaultStyle(), "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
+        writeRow(
+                sheet,
+                2,
+                styles.defaultStyle(),
+                "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
         writeHeaderRow(
                 sheet,
                 styles,
@@ -239,7 +317,14 @@ public class OrganizationMembersExcelWorkbookMapper {
                 header("상태\n(status)", HeaderTone.REQUIRED));
         int rowIndex = 4;
         for (DepartmentRow row : rows) {
-            writeRow(sheet, rowIndex++, styles.defaultStyle(), row.departmentId(), row.departmentName(), row.sortNumber(), row.status());
+            writeRow(
+                    sheet,
+                    rowIndex++,
+                    styles.defaultStyle(),
+                    row.departmentId(),
+                    row.departmentName(),
+                    row.sortNumber(),
+                    row.status());
         }
         autosize(sheet, 4);
     }
@@ -248,7 +333,11 @@ public class OrganizationMembersExcelWorkbookMapper {
         Sheet sheet = workbook.createSheet(TEAM_SHEET);
         writeRow(sheet, 0, styles.titleStyle(), "팀");
         writeRow(sheet, 1, styles.defaultStyle(), "부서 하위 팀을 등록·수정합니다. 부서명만 입력하세요.");
-        writeRow(sheet, 2, styles.defaultStyle(), "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
+        writeRow(
+                sheet,
+                2,
+                styles.defaultStyle(),
+                "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
         writeHeaderRow(
                 sheet,
                 styles,
@@ -260,7 +349,15 @@ public class OrganizationMembersExcelWorkbookMapper {
                 header("상태\n(status)", HeaderTone.REQUIRED));
         int rowIndex = 4;
         for (TeamRow row : rows) {
-            writeRow(sheet, rowIndex++, styles.defaultStyle(), row.teamId(), row.departmentName(), row.teamName(), row.sortNumber(), row.status());
+            writeRow(
+                    sheet,
+                    rowIndex++,
+                    styles.defaultStyle(),
+                    row.teamId(),
+                    row.departmentName(),
+                    row.teamName(),
+                    row.sortNumber(),
+                    row.status());
         }
         autosize(sheet, 5);
     }
@@ -269,7 +366,11 @@ public class OrganizationMembersExcelWorkbookMapper {
         Sheet sheet = workbook.createSheet(POSITION_SHEET);
         writeRow(sheet, 0, styles.titleStyle(), "직급");
         writeRow(sheet, 1, styles.defaultStyle(), "직급 마스터를 등록·수정합니다. sortNumber는 화면 표시 순서입니다.");
-        writeRow(sheet, 2, styles.defaultStyle(), "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
+        writeRow(
+                sheet,
+                2,
+                styles.defaultStyle(),
+                "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
         writeHeaderRow(
                 sheet,
                 styles,
@@ -280,7 +381,14 @@ public class OrganizationMembersExcelWorkbookMapper {
                 header("상태\n(status)", HeaderTone.REQUIRED));
         int rowIndex = 4;
         for (PositionRow row : rows) {
-            writeRow(sheet, rowIndex++, styles.defaultStyle(), row.positionId(), row.positionName(), row.sortNumber(), row.status());
+            writeRow(
+                    sheet,
+                    rowIndex++,
+                    styles.defaultStyle(),
+                    row.positionId(),
+                    row.positionName(),
+                    row.sortNumber(),
+                    row.status());
         }
         autosize(sheet, 4);
     }
@@ -289,7 +397,11 @@ public class OrganizationMembersExcelWorkbookMapper {
         Sheet sheet = workbook.createSheet(USER_SHEET);
         writeRow(sheet, 0, styles.titleStyle(), "회원");
         writeRow(sheet, 1, styles.defaultStyle(), "회원 계정과 조직 매핑 정보를 등록·수정합니다. 비밀번호는 입력하지 않습니다.");
-        writeRow(sheet, 2, styles.defaultStyle(), "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
+        writeRow(
+                sheet,
+                2,
+                styles.defaultStyle(),
+                "주황색=필수 입력 / 파란색=선택·식별용 / 회색=id·읽기용  |  헤더명은 변경하지 마세요.");
         writeHeaderRow(
                 sheet,
                 styles,
@@ -304,7 +416,18 @@ public class OrganizationMembersExcelWorkbookMapper {
                 header("상태\n(status)", HeaderTone.REQUIRED));
         int rowIndex = 4;
         for (UserRow row : rows) {
-            writeRow(sheet, rowIndex++, styles.defaultStyle(), row.userId(), row.loginId(), row.name(), row.email(), row.departmentName(), row.teamName(), row.positionName(), row.status());
+            writeRow(
+                    sheet,
+                    rowIndex++,
+                    styles.defaultStyle(),
+                    row.userId(),
+                    row.loginId(),
+                    row.name(),
+                    row.email(),
+                    row.departmentName(),
+                    row.teamName(),
+                    row.positionName(),
+                    row.status());
         }
         autosize(sheet, 8);
     }
@@ -356,9 +479,14 @@ public class OrganizationMembersExcelWorkbookMapper {
 
         private static Map<HeaderTone, CellStyle> headerStylesOf(Workbook workbook) {
             Map<HeaderTone, CellStyle> styles = new LinkedHashMap<>();
-            styles.put(HeaderTone.REQUIRED, filledHeaderStyle(workbook, IndexedColors.LIGHT_ORANGE));
-            styles.put(HeaderTone.OPTIONAL, filledHeaderStyle(workbook, IndexedColors.LIGHT_CORNFLOWER_BLUE));
-            styles.put(HeaderTone.READ_ONLY, filledHeaderStyle(workbook, IndexedColors.GREY_25_PERCENT));
+            styles.put(
+                    HeaderTone.REQUIRED, filledHeaderStyle(workbook, IndexedColors.LIGHT_ORANGE));
+            styles.put(
+                    HeaderTone.OPTIONAL,
+                    filledHeaderStyle(workbook, IndexedColors.LIGHT_CORNFLOWER_BLUE));
+            styles.put(
+                    HeaderTone.READ_ONLY,
+                    filledHeaderStyle(workbook, IndexedColors.GREY_25_PERCENT));
             return styles;
         }
 

@@ -6,9 +6,7 @@ import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
-/**
- * meetbowl-be 역할 조건 구현이다.
- */
+/** meetbowl-be 역할 조건 구현이다. */
 public class MeetbowlAppRoleCondition implements Condition {
 
     private static final String ROLE_PROPERTY = "meetbowl.app.role";

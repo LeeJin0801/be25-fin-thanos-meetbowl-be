@@ -108,15 +108,21 @@ final class AdminAuditLogDisplayFormatter {
         for (Map.Entry<String, String> entry : USER_FIELD_LABELS.entrySet()) {
             String field = entry.getKey();
             String label = entry.getValue();
-            String beforeValue = formatNodeValue(field, sourceBefore == null ? null : sourceBefore.get(field));
-            String afterValue = formatNodeValue(field, sourceAfter == null ? null : sourceAfter.get(field));
+            String beforeValue =
+                    formatNodeValue(field, sourceBefore == null ? null : sourceBefore.get(field));
+            String afterValue =
+                    formatNodeValue(field, sourceAfter == null ? null : sourceAfter.get(field));
 
             if ("USER_CREATE".equals(result.actionType()) && afterValue != null) {
-                items.add(new AdminAuditLogResponse.DisplayChangeItemResponse(label, null, null, afterValue));
+                items.add(
+                        new AdminAuditLogResponse.DisplayChangeItemResponse(
+                                label, null, null, afterValue));
                 continue;
             }
             if ("USER_DELETE".equals(result.actionType()) && beforeValue != null) {
-                items.add(new AdminAuditLogResponse.DisplayChangeItemResponse(label, null, null, beforeValue));
+                items.add(
+                        new AdminAuditLogResponse.DisplayChangeItemResponse(
+                                label, null, null, beforeValue));
                 continue;
             }
             if (!equalsDisplayValue(beforeValue, afterValue)
@@ -192,8 +198,10 @@ final class AdminAuditLogDisplayFormatter {
         for (Map.Entry<String, String> entry : POLICY_FIELD_LABELS.entrySet()) {
             String field = entry.getKey();
             String label = entry.getValue();
-            String beforeValue = formatNodeValue(field, sourceBefore == null ? null : sourceBefore.get(field));
-            String afterValue = formatNodeValue(field, sourceAfter == null ? null : sourceAfter.get(field));
+            String beforeValue =
+                    formatNodeValue(field, sourceBefore == null ? null : sourceBefore.get(field));
+            String afterValue =
+                    formatNodeValue(field, sourceAfter == null ? null : sourceAfter.get(field));
             if (!equalsDisplayValue(beforeValue, afterValue)
                     && (beforeValue != null || afterValue != null)) {
                 items.add(
@@ -211,8 +219,8 @@ final class AdminAuditLogDisplayFormatter {
         return buildFailureOrFallbackItems(afterNode, beforeNode);
     }
 
-    private static List<AdminAuditLogResponse.DisplayChangeItemResponse> buildFailureOrFallbackItems(
-            JsonNode preferredNode, JsonNode fallbackNode) {
+    private static List<AdminAuditLogResponse.DisplayChangeItemResponse>
+            buildFailureOrFallbackItems(JsonNode preferredNode, JsonNode fallbackNode) {
         JsonNode source = prefer(preferredNode, fallbackNode);
         JsonNode objectNode = objectNodeOrNull(source);
         if (objectNode != null) {
@@ -241,7 +249,8 @@ final class AdminAuditLogDisplayFormatter {
 
         List<AdminAuditLogResponse.DisplayChangeItemResponse> items = new ArrayList<>();
         // 표시용 상세에는 운영자가 이해할 수 있는 값만 남기고 내부 관리 필드는 걸러낸다.
-        objectNode.fields()
+        objectNode
+                .fields()
                 .forEachRemaining(
                         entry -> {
                             String key = entry.getKey();
@@ -252,10 +261,7 @@ final class AdminAuditLogDisplayFormatter {
                             if (value != null) {
                                 items.add(
                                         new AdminAuditLogResponse.DisplayChangeItemResponse(
-                                                prettifyLabel(key),
-                                                null,
-                                                null,
-                                                value));
+                                                prettifyLabel(key), null, null, value));
                             }
                         });
         return items;
@@ -281,7 +287,10 @@ final class AdminAuditLogDisplayFormatter {
     }
 
     private static String formatNodeValue(String fieldName, JsonNode node) {
-        if (node == null || node.isNull() || isSensitiveKey(fieldName) || isInternalField(fieldName)) {
+        if (node == null
+                || node.isNull()
+                || isSensitiveKey(fieldName)
+                || isInternalField(fieldName)) {
             return null;
         }
         if (node.isTextual()) {
@@ -331,9 +340,10 @@ final class AdminAuditLogDisplayFormatter {
 
         double numericValue = node.asDouble();
         if (looksLikeEpochField(fieldName, numericValue)) {
-            long epochMillis = numericValue >= 1_000_000_000_000L
-                    ? (long) numericValue
-                    : (long) (numericValue * 1000L);
+            long epochMillis =
+                    numericValue >= 1_000_000_000_000L
+                            ? (long) numericValue
+                            : (long) (numericValue * 1000L);
             return formatInstant(fieldName, Instant.ofEpochMilli(epochMillis));
         }
 
@@ -380,9 +390,12 @@ final class AdminAuditLogDisplayFormatter {
     }
 
     private static void addValueItem(
-            List<AdminAuditLogResponse.DisplayChangeItemResponse> items, String label, String value) {
+            List<AdminAuditLogResponse.DisplayChangeItemResponse> items,
+            String label,
+            String value) {
         if (value != null && !value.isBlank()) {
-            items.add(new AdminAuditLogResponse.DisplayChangeItemResponse(label, null, null, value));
+            items.add(
+                    new AdminAuditLogResponse.DisplayChangeItemResponse(label, null, null, value));
         }
     }
 

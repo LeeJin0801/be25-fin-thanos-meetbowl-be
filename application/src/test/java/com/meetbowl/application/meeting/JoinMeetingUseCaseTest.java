@@ -53,15 +53,16 @@ class JoinMeetingUseCaseTest {
                                         "provider-room-123",
                                         MeetingStatus.SCHEDULED,
                                         null,
-                                null,
-                                "주간 전략 공유")),
+                                        null,
+                                        "주간 전략 공유")),
                         new StubMeetingAttendeeRepository(
                                 List.of(
                                         MeetingAttendee.create(
                                                 meetingId,
                                                 UUID.fromString(
                                                         "31f73d71-c04e-4410-a98c-fdc15e918091"),
-                                                com.meetbowl.domain.meeting.AttendeeRole.PARTICIPANT))),
+                                                com.meetbowl.domain.meeting.AttendeeRole
+                                                        .PARTICIPANT))),
                         tokenIssuer,
                         realtimeSessionStarter,
                         new MeetingGuestNameAllocator(),
@@ -371,7 +372,8 @@ class JoinMeetingUseCaseTest {
                                         MeetingAttendee.create(
                                                 meetingId,
                                                 invitedUserId,
-                                                com.meetbowl.domain.meeting.AttendeeRole.PARTICIPANT))),
+                                                com.meetbowl.domain.meeting.AttendeeRole
+                                                        .PARTICIPANT))),
                         tokenIssuer,
                         new FailingRealtimeSessionStarter(),
                         new MeetingGuestNameAllocator(),
@@ -417,7 +419,8 @@ class JoinMeetingUseCaseTest {
                                         MeetingAttendee.create(
                                                 meetingId,
                                                 invitedUserId,
-                                                com.meetbowl.domain.meeting.AttendeeRole.PARTICIPANT))),
+                                                com.meetbowl.domain.meeting.AttendeeRole
+                                                        .PARTICIPANT))),
                         new RecordingTokenIssuer(),
                         new RecordingRealtimeSessionStarter(),
                         new MeetingGuestNameAllocator(),
@@ -555,7 +558,9 @@ class JoinMeetingUseCaseTest {
 
         @Override
         public List<MeetingAttendee> findByMeetingId(UUID meetingId) {
-            return attendees.stream().filter(attendee -> attendee.meetingId().equals(meetingId)).toList();
+            return attendees.stream()
+                    .filter(attendee -> attendee.meetingId().equals(meetingId))
+                    .toList();
         }
 
         @Override

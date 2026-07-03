@@ -95,8 +95,7 @@ public class ResetUserPasswordUseCase {
             return;
         }
         if (!java.util.Objects.equals(user.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
         }
     }
 

@@ -28,8 +28,7 @@ final class MinutesAccessValidator {
         if (canRead(minutes, actorUserId)) {
             return;
         }
-        throw new BusinessException(
-                ErrorCode.COMMON_FORBIDDEN, "회의록은 검토자 승인 후부터 열람할 수 있습니다.");
+        throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "회의록은 검토자 승인 후부터 열람할 수 있습니다.");
     }
 
     static boolean canRead(Minutes minutes, UUID actorUserId) {

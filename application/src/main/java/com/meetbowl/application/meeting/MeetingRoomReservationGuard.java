@@ -40,8 +40,9 @@ public class MeetingRoomReservationGuard {
 
     /**
      * 회의실 행을 잠근 뒤(존재 검증 포함) 사용 가능 여부·차단 시간대·시간대 겹침을 검사한다. 사용 제한된 회의실이면 {@link
-     * ErrorCode#MEETING_ROOM_UNAVAILABLE}로, 관리자가 막아둔 차단 시간대와 겹치면 {@link ErrorCode#MEETING_ROOM_BLOCKED}로,
-     * 겹치는 활성 회의가 있으면 {@link ErrorCode#MEETING_ROOM_ALREADY_RESERVED}로 실패한다.
+     * ErrorCode#MEETING_ROOM_UNAVAILABLE}로, 관리자가 막아둔 차단 시간대와 겹치면 {@link
+     * ErrorCode#MEETING_ROOM_BLOCKED}로, 겹치는 활성 회의가 있으면 {@link
+     * ErrorCode#MEETING_ROOM_ALREADY_RESERVED}로 실패한다.
      *
      * @param excludeMeetingId 겹침 검사에서 제외할 회의(수정 시 자기 자신). 생성 시에는 {@code null}을 넘긴다.
      */

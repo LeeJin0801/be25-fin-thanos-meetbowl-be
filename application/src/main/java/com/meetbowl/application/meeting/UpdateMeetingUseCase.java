@@ -114,10 +114,7 @@ public class UpdateMeetingUseCase {
         List<com.meetbowl.domain.meeting.MeetingExternalInvitee> externalInvitees =
                 meetingExternalInviteeSyncService.replace(saved.id(), command.externalInvitees());
         sendMeetingExternalInvitationMailUseCase.execute(
-                command.organizationId(),
-                command.requesterId(),
-                saved,
-                externalInvitees);
+                command.organizationId(), command.requesterId(), saved, externalInvitees);
         syncCalendar(saved, attendees);
         notifyMeetingUpdated(saved, previousAttendees, attendees, command.requesterId());
         return MeetingResult.of(saved, attendees, externalInvitees);

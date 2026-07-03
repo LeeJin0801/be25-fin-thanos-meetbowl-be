@@ -54,11 +54,7 @@ class UserTest {
                         UserStatus.ACTIVE,
                         Instant.parse("2026-06-19T00:00:00Z"),
                         Instant.parse("2026-06-23T00:00:00Z"));
-        User future =
-                user(
-                        UserStatus.ACTIVE,
-                        Instant.parse("2026-06-24T00:00:00Z"),
-                        null);
+        User future = user(UserStatus.ACTIVE, Instant.parse("2026-06-24T00:00:00Z"), null);
 
         assertEquals(UserStatus.INACTIVE, expired.effectiveStatusAt(today));
         assertEquals(UserStatus.ACTIVE, activeToday.effectiveStatusAt(today));

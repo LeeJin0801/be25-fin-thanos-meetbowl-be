@@ -50,8 +50,7 @@ class ChangeMailReadStatusUseCaseTest {
         UUID mailId = UUID.randomUUID();
         UUID ownerUserId = UUID.randomUUID();
         MailboxEntry entry =
-                MailboxEntry.of(
-                        null, mailId, ownerUserId, MailboxType.INBOX, readAt, null, null);
+                MailboxEntry.of(null, mailId, ownerUserId, MailboxType.INBOX, readAt, null, null);
         StubMailboxEntryRepository repository = new StubMailboxEntryRepository(entry);
         ChangeMailReadStatusUseCase useCase =
                 new ChangeMailReadStatusUseCase(
@@ -119,7 +118,8 @@ class ChangeMailReadStatusUseCaseTest {
         }
 
         @Override
-        public List<MailboxEntry> findTrashPageByOwnerUserId(UUID ownerUserId, int offset, int limit) {
+        public List<MailboxEntry> findTrashPageByOwnerUserId(
+                UUID ownerUserId, int offset, int limit) {
             return List.of();
         }
 

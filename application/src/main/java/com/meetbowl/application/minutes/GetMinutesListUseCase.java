@@ -37,7 +37,7 @@ public class GetMinutesListUseCase {
 
     @Transactional(readOnly = true)
     public List<MinutesListItemResult> execute(
-            UUID actorUserId, UUID actorOrganizationId, String keyword) {
+            UUID actorUserId, UUID actorOrganizationId, String keyword, boolean favoriteOnly) {
         Set<UUID> accessibleMeetingIds =
                 attendeeRepositoryPort.findByUserId(actorUserId).stream()
                         .map(MeetingAttendee::meetingId)
@@ -58,6 +58,8 @@ public class GetMinutesListUseCase {
 
         return minutes.stream()
                 .filter(item -> MinutesAccessValidator.canRead(item, actorUserId))
+                // 개인 워크스페이스는 원본 회의록 전체가 아니라 사용자가 보관 표시한 회의록만 보여준다.
+                .filter(item -> !favoriteOnly || favoriteMinutesIds.contains(item.id()))
                 .map(
                         item ->
                                 MinutesListItemResult.from(

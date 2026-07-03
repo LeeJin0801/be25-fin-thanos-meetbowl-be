@@ -27,9 +27,7 @@ public enum ErrorCode {
 
     // Organization
     ORGANIZATION_SORT_ORDER_DUPLICATED(
-            "ORGANIZATION_SORT_ORDER_DUPLICATED",
-            "이미 사용 중인 순서입니다. 다른 순서를 입력해 주세요.",
-            409),
+            "ORGANIZATION_SORT_ORDER_DUPLICATED", "이미 사용 중인 순서입니다. 다른 순서를 입력해 주세요.", 409),
 
     // Meeting
     MEETING_NOT_FOUND("MEETING_NOT_FOUND", "회의를 찾을 수 없습니다.", 404),

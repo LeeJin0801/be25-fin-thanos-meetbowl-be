@@ -47,7 +47,8 @@ class JpaPasswordResetRequestRepositoryAdapterTest {
                 .isEqualTo(newestPending.id());
     }
 
-    private PasswordResetRequest request(UUID id, PasswordResetRequestStatus status, long plusSeconds) {
+    private PasswordResetRequest request(
+            UUID id, PasswordResetRequestStatus status, long plusSeconds) {
         Instant base = Instant.parse("2026-06-23T00:00:00Z").plusSeconds(plusSeconds);
         return new PasswordResetRequest(
                 id,
