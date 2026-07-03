@@ -158,9 +158,7 @@ class NotificationControllerTest {
 
     @Test
     void subscribeAuthFailureReturnsJsonErrorEvenThoughEndpointProducesSse() throws Exception {
-        mockMvc.perform(
-                        get("/api/v1/notifications/subscribe")
-                                .accept(MediaType.TEXT_EVENT_STREAM))
+        mockMvc.perform(get("/api/v1/notifications/subscribe").accept(MediaType.TEXT_EVENT_STREAM))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.success").value(false))

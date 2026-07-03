@@ -50,7 +50,8 @@ class SharedWorkspaceReadUseCaseTest {
         versionRepository = new FakeFileVersionRepository();
         accessGuard = new SharedWorkspaceAccessGuard(workspaceRepository, memberRepository);
         objectStoragePort = mock(ObjectStoragePort.class);
-        DocumentIndexRequestedEventPort indexEventPort = mock(DocumentIndexRequestedEventPort.class);
+        DocumentIndexRequestedEventPort indexEventPort =
+                mock(DocumentIndexRequestedEventPort.class);
 
         organizationId = UUID.randomUUID();
         UUID ownerUserId = UUID.randomUUID();
@@ -93,11 +94,7 @@ class SharedWorkspaceReadUseCaseTest {
 
         SharedWorkspaceFileResult detail =
                 new GetSharedWorkspaceFileUseCase(fileRepository, accessGuard)
-                        .execute(
-                                workspaceId,
-                                fileId,
-                                sameOrganizationNonMemberId,
-                                organizationId);
+                        .execute(workspaceId, fileId, sameOrganizationNonMemberId, organizationId);
 
         assertEquals(
                 List.of(fileId), files.stream().map(SharedWorkspaceFileResult::fileId).toList());
@@ -116,19 +113,11 @@ class SharedWorkspaceReadUseCaseTest {
         SharedWorkspaceFileDownloadResult download =
                 new DownloadSharedWorkspaceFileUseCase(
                                 fileRepository, accessGuard, objectStoragePort)
-                        .execute(
-                                workspaceId,
-                                fileId,
-                                sameOrganizationNonMemberId,
-                                organizationId);
+                        .execute(workspaceId, fileId, sameOrganizationNonMemberId, organizationId);
         List<SharedWorkspaceFileVersionResult> versions =
                 new GetSharedWorkspaceFileVersionsUseCase(
                                 fileRepository, versionRepository, accessGuard)
-                        .execute(
-                                workspaceId,
-                                fileId,
-                                sameOrganizationNonMemberId,
-                                organizationId);
+                        .execute(workspaceId, fileId, sameOrganizationNonMemberId, organizationId);
 
         assertEquals(fileId, download.fileId());
         assertNotNull(download.content());

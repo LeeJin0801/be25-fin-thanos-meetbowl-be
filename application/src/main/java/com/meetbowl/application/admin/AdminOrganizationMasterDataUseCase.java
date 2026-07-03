@@ -123,8 +123,7 @@ public class AdminOrganizationMasterDataUseCase {
     }
 
     @Transactional
-    public AffiliateResult updateAffiliate(
-            UpdateAffiliateCommand command, UUID adminAffiliateId) {
+    public AffiliateResult updateAffiliate(UpdateAffiliateCommand command, UUID adminAffiliateId) {
         Affiliate affiliate = loadAffiliate(command.affiliateId());
         ensureAffiliateScope(affiliate.id(), adminAffiliateId);
         String name = requiredText(command.name(), "Affiliate name is required.");
@@ -298,7 +297,7 @@ public class AdminOrganizationMasterDataUseCase {
                                             null,
                                             "삭제할 부서를 찾을 수 없습니다.");
                                     return new BusinessException(
-                                        ErrorCode.COMMON_NOT_FOUND, "Department not found.");
+                                            ErrorCode.COMMON_NOT_FOUND, "Department not found.");
                                 });
         ensureAffiliateScope(department.affiliateId(), adminAffiliateId);
         String beforeValue = snapshot(toDepartmentResult(department));
@@ -400,7 +399,8 @@ public class AdminOrganizationMasterDataUseCase {
         String name = requiredText(command.name(), "Team name is required.");
         Department department = loadDepartment(command.departmentId());
         if (adminAffiliateId != null) {
-            ensureAffiliateScope(loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
+            ensureAffiliateScope(
+                    loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
             ensureAffiliateScope(department.affiliateId(), adminAffiliateId);
         }
         ensureSameDepartment(team.departmentId(), command.departmentId());
@@ -433,7 +433,8 @@ public class AdminOrganizationMasterDataUseCase {
     public TeamResult updateTeamStatus(UpdateTeamStatusCommand command, UUID adminAffiliateId) {
         Team team = loadTeam(command.teamId());
         if (adminAffiliateId != null) {
-            ensureAffiliateScope(loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
+            ensureAffiliateScope(
+                    loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
         }
         return toTeamResult(
                 teamRepositoryPort.save(
@@ -469,11 +470,12 @@ public class AdminOrganizationMasterDataUseCase {
                                             command.teamId(),
                                             null,
                                             "삭제할 팀을 찾을 수 없습니다.");
-                                return new BusinessException(
+                                    return new BusinessException(
                                             ErrorCode.COMMON_NOT_FOUND, "Team not found.");
                                 });
         if (adminAffiliateId != null) {
-            ensureAffiliateScope(loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
+            ensureAffiliateScope(
+                    loadDepartment(team.departmentId()).affiliateId(), adminAffiliateId);
         }
         String beforeValue = snapshot(toTeamResult(team));
 
@@ -513,8 +515,7 @@ public class AdminOrganizationMasterDataUseCase {
                 .filter(
                         position ->
                                 adminAffiliateId == null
-                                        || Objects.equals(
-                                                position.affiliateId(), adminAffiliateId))
+                                        || Objects.equals(position.affiliateId(), adminAffiliateId))
                 .sorted(POSITION_SORT)
                 .map(AdminOrganizationMasterDataUseCase::toPositionResult)
                 .toList();
@@ -625,7 +626,7 @@ public class AdminOrganizationMasterDataUseCase {
                                             null,
                                             "삭제할 직급을 찾을 수 없습니다.");
                                     return new BusinessException(
-                                        ErrorCode.COMMON_NOT_FOUND, "Position not found.");
+                                            ErrorCode.COMMON_NOT_FOUND, "Position not found.");
                                 });
         ensureAffiliateScope(position.affiliateId(), adminAffiliateId);
         String beforeValue = snapshot(toPositionResult(position));
@@ -680,22 +681,19 @@ public class AdminOrganizationMasterDataUseCase {
             return;
         }
         if (!Objects.equals(targetAffiliateId, adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 기준정보는 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 기준정보는 관리할 수 없습니다.");
         }
     }
 
     private void ensureSameAffiliate(UUID leftAffiliateId, UUID rightAffiliateId) {
         if (!Objects.equals(leftAffiliateId, rightAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_INVALID_REQUEST, "대상은 같은 계열사여야 합니다.");
+            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "대상은 같은 계열사여야 합니다.");
         }
     }
 
     private void ensureSameDepartment(UUID leftDepartmentId, UUID rightDepartmentId) {
         if (!Objects.equals(leftDepartmentId, rightDepartmentId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_INVALID_REQUEST, "대상은 같은 부서여야 합니다.");
+            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "대상은 같은 부서여야 합니다.");
         }
     }
 

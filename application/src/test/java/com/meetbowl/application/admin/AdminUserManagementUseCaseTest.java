@@ -398,17 +398,18 @@ class AdminUserManagementUseCaseTest {
         AdminUserManagementUseCase useCase = useCase();
         User first = createUser("first", "first@example.com", UserRole.USER);
         User second = createUser("second", "second@example.com", UserRole.ADMIN);
-        given(userRepositoryPort.search(
-                        org.mockito.ArgumentMatchers.eq("name"),
-                        org.mockito.ArgumentMatchers.isNull(),
-                        org.mockito.ArgumentMatchers.isNull(),
-                        org.mockito.ArgumentMatchers.isNull(),
-                        org.mockito.ArgumentMatchers.isNull(),
-                        org.mockito.ArgumentMatchers.isNull(),
-                        org.mockito.ArgumentMatchers.any(),
-                        org.mockito.ArgumentMatchers.any(),
-                        org.mockito.ArgumentMatchers.eq(1),
-                        org.mockito.ArgumentMatchers.eq(1)))
+        given(
+                        userRepositoryPort.search(
+                                org.mockito.ArgumentMatchers.eq("name"),
+                                org.mockito.ArgumentMatchers.isNull(),
+                                org.mockito.ArgumentMatchers.isNull(),
+                                org.mockito.ArgumentMatchers.isNull(),
+                                org.mockito.ArgumentMatchers.isNull(),
+                                org.mockito.ArgumentMatchers.isNull(),
+                                org.mockito.ArgumentMatchers.any(),
+                                org.mockito.ArgumentMatchers.any(),
+                                org.mockito.ArgumentMatchers.eq(1),
+                                org.mockito.ArgumentMatchers.eq(1)))
                 .willReturn(new Paged<>(List.of(first, second), 2));
         stubBatchOrganizationReferences(List.of(first, second));
 
@@ -933,7 +934,12 @@ class AdminUserManagementUseCaseTest {
                         users.stream()
                                 .map(User::positionId)
                                 .distinct()
-                                .map(id -> position(id, users.get(0).affiliateId(), "Position-" + id))
+                                .map(
+                                        id ->
+                                                position(
+                                                        id,
+                                                        users.get(0).affiliateId(),
+                                                        "Position-" + id))
                                 .toList());
     }
 

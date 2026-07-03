@@ -18,7 +18,8 @@ public record MeetingExternalInvitee(UUID id, UUID meetingId, String name, Strin
         }
         String normalizedEmail = email == null ? "" : email.trim();
         if (normalizedEmail.isBlank() || !normalizedEmail.contains("@")) {
-            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "외부 초대 이메일 형식이 올바르지 않습니다.");
+            throw new BusinessException(
+                    ErrorCode.COMMON_INVALID_REQUEST, "외부 초대 이메일 형식이 올바르지 않습니다.");
         }
         String normalizedName = name == null ? "" : name.trim();
         return new MeetingExternalInvitee(

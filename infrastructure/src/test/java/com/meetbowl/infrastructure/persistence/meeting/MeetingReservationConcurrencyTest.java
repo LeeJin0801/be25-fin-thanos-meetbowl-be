@@ -28,8 +28,8 @@ import org.springframework.test.context.TestPropertySource;
 
 import com.meetbowl.application.meeting.CreateMeetingCommand;
 import com.meetbowl.application.meeting.CreateMeetingUseCase;
-import com.meetbowl.application.meeting.MeetingAttendeeWriter;
 import com.meetbowl.application.meeting.MeetingAttendeeOverlapGuard;
+import com.meetbowl.application.meeting.MeetingAttendeeWriter;
 import com.meetbowl.application.meeting.MeetingExternalInviteeSyncService;
 import com.meetbowl.application.meeting.MeetingResult;
 import com.meetbowl.application.meeting.MeetingRoomReservationGuard;
@@ -88,7 +88,18 @@ class MeetingReservationConcurrencyTest {
 
     private CreateMeetingCommand command(UUID roomId, UUID hostId, Instant start, Instant end) {
         return new CreateMeetingCommand(
-                "회의", start, end, hostId, ORGANIZATION_ID, roomId, null, null, null, null, null, null);
+                "회의",
+                start,
+                end,
+                hostId,
+                ORGANIZATION_ID,
+                roomId,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     @Test

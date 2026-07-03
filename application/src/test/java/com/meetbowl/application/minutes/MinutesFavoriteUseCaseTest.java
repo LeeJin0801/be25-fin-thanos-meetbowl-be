@@ -55,7 +55,7 @@ class MinutesFavoriteUseCaseTest {
                         metadataAssembler);
 
         List<MinutesListItemResult> results =
-                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null);
+                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null, false);
 
         assertEquals(1, results.size());
         assertEquals(fixture.repository.minutes.id(), results.get(0).minutesId());
@@ -76,9 +76,65 @@ class MinutesFavoriteUseCaseTest {
                         mock(MinutesMeetingMetadataAssembler.class));
 
         List<MinutesListItemResult> results =
-                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null);
+                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null, false);
 
         assertEquals(0, results.size());
+    }
+
+    @Test
+    void getMinutesListCanReturnOnlyFavorites() {
+        Fixture fixture = new Fixture();
+        GetMinutesListUseCase useCase =
+                new GetMinutesListUseCase(
+                        fixture.repository,
+                        fixture.favoriteRepository,
+                        fixture.attendeeRepository,
+                        mock(MinutesMeetingMetadataAssembler.class));
+
+        List<MinutesListItemResult> withoutFavorite =
+                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null, true);
+
+        assertEquals(0, withoutFavorite.size());
+
+        fixture.favoriteRepository.save(
+                MinutesFavorite.create(fixture.reviewerUserId, fixture.repository.minutes.id()));
+
+        List<MinutesListItemResult> withFavorite =
+                useCase.execute(fixture.reviewerUserId, fixture.organizationId, null, true);
+
+        assertEquals(1, withFavorite.size());
+        assertEquals(true, withFavorite.get(0).favorite());
+    }
+
+    @Test
+    void getMinutesListHidesDraftFromNonReviewerAndShowsApprovedMinutes() {
+        Fixture fixture = new Fixture();
+        UUID participantUserId = UUID.randomUUID();
+        MinutesMeetingMetadataAssembler metadataAssembler =
+                mock(MinutesMeetingMetadataAssembler.class);
+        when(metadataAssembler.assemble(List.of(), fixture.organizationId)).thenReturn(Map.of());
+        when(metadataAssembler.assemble(List.of(fixture.meetingId), fixture.organizationId))
+                .thenReturn(Map.of());
+        GetMinutesListUseCase useCase =
+                new GetMinutesListUseCase(
+                        fixture.repository,
+                        fixture.favoriteRepository,
+                        fixture.attendeeRepository,
+                        metadataAssembler);
+
+        List<MinutesListItemResult> draftResults =
+                useCase.execute(participantUserId, fixture.organizationId, null, false);
+
+        assertEquals(0, draftResults.size());
+
+        fixture.repository.minutes =
+                fixture.repository.minutes.approve(fixture.reviewerUserId, fixture.now);
+
+        List<MinutesListItemResult> approvedResults =
+                useCase.execute(participantUserId, fixture.organizationId, null, false);
+
+        assertEquals(1, approvedResults.size());
+        assertEquals("APPROVED", approvedResults.get(0).status());
     }
 
     @Test
@@ -118,6 +174,7 @@ class MinutesFavoriteUseCaseTest {
         private final UUID meetingId = UUID.randomUUID();
         private final UUID organizationId = UUID.randomUUID();
         private final UUID reviewerUserId = UUID.randomUUID();
+        private final java.time.Instant now = java.time.Instant.parse("2099-01-01T01:00:00Z");
         private final FakeMinutesRepository repository =
                 new FakeMinutesRepository(
                         Minutes.of(

@@ -26,7 +26,10 @@ public class MeetingExternalInviteeSyncService {
         meetingExternalInviteeRepositoryPort.deleteByMeetingId(meetingId);
         List<MeetingExternalInvitee> invitees =
                 normalize(externalInvitees).stream()
-                        .map(invitee -> MeetingExternalInvitee.create(meetingId, invitee.name(), invitee.email()))
+                        .map(
+                                invitee ->
+                                        MeetingExternalInvitee.create(
+                                                meetingId, invitee.name(), invitee.email()))
                         .toList();
         if (invitees.isEmpty()) {
             return List.of();

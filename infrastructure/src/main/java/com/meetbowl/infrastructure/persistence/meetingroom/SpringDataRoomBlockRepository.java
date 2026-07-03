@@ -18,9 +18,7 @@ public interface SpringDataRoomBlockRepository extends JpaRepository<RoomBlockEn
             "select b from RoomBlockEntity b"
                     + " where b.roomId = :roomId and b.startAt < :to and :from < b.endAt")
     List<RoomBlockEntity> findOverlapping(
-            @Param("roomId") UUID roomId,
-            @Param("from") Instant from,
-            @Param("to") Instant to);
+            @Param("roomId") UUID roomId, @Param("from") Instant from, @Param("to") Instant to);
 
     /** 여러 회의실에서 {@code [from, to)}와 겹치는 차단(보드/상태 화면용). */
     @Query(

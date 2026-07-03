@@ -33,15 +33,16 @@ class SendAnnouncementUseCaseTest {
     private final MailboxEntryRepositoryPort mailboxRepository =
             mock(MailboxEntryRepositoryPort.class);
     private final UserRepositoryPort userRepository = mock(UserRepositoryPort.class);
-    private final MailNotificationService mailNotificationService = mock(MailNotificationService.class);
+    private final MailNotificationService mailNotificationService =
+            mock(MailNotificationService.class);
     private final Instant now = Instant.parse("2099-01-01T00:00:00Z");
     private final SendAnnouncementUseCase useCase =
             new SendAnnouncementUseCase(
-                mailRepository,
-                mailboxRepository,
-                userRepository,
-                mailNotificationService,
-                Clock.fixed(now, ZoneOffset.UTC));
+                    mailRepository,
+                    mailboxRepository,
+                    userRepository,
+                    mailNotificationService,
+                    Clock.fixed(now, ZoneOffset.UTC));
 
     @Test
     void announcementGoesToActiveOrgMembersExceptSenderAndSystem() {

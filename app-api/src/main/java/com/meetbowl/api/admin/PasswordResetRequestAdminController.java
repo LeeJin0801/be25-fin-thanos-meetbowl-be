@@ -40,8 +40,7 @@ public class PasswordResetRequestAdminController extends BaseController {
 
     @GetMapping("/password-reset-requests")
     public ApiResponse<AdminPasswordResetRequestListResponse> list(
-            @CurrentUser AuthenticatedUser admin,
-            @RequestParam(required = false) String status) {
+            @CurrentUser AuthenticatedUser admin, @RequestParam(required = false) String status) {
         requireAdmin(admin);
         return ok(
                 AdminPasswordResetRequestListResponse.from(

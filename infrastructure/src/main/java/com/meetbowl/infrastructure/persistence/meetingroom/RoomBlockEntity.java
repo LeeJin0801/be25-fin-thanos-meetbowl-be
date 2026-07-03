@@ -12,8 +12,8 @@ import com.meetbowl.domain.meetingroom.RoomBlock;
 import com.meetbowl.infrastructure.persistence.common.BaseEntity;
 
 /**
- * 회의실 시간대 차단 JPA Entity다. {@code room_block} 테이블과 1:1로 매핑된다. 회의실은 raw UUID로 참조한다. 겹침 조회를 위해
- * {@code (room_id, start_at, end_at)} 복합 인덱스를 둔다.
+ * 회의실 시간대 차단 JPA Entity다. {@code room_block} 테이블과 1:1로 매핑된다. 회의실은 raw UUID로 참조한다. 겹침 조회를 위해 {@code
+ * (room_id, start_at, end_at)} 복합 인덱스를 둔다.
  */
 @Entity
 @Table(

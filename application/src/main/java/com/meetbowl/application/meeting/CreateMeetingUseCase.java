@@ -99,10 +99,7 @@ public class CreateMeetingUseCase {
         List<com.meetbowl.domain.meeting.MeetingExternalInvitee> externalInvitees =
                 meetingExternalInviteeSyncService.replace(saved.id(), command.externalInvitees());
         sendMeetingExternalInvitationMailUseCase.execute(
-                command.organizationId(),
-                command.hostUserId(),
-                saved,
-                externalInvitees);
+                command.organizationId(), command.hostUserId(), saved, externalInvitees);
         syncCalendar(saved, attendees);
         return MeetingResult.of(saved, attendees, externalInvitees);
     }
@@ -139,5 +136,4 @@ public class CreateMeetingUseCase {
                     ErrorCode.COMMON_INVALID_REQUEST, "현재 시각 이전의 회의는 생성할 수 없습니다.");
         }
     }
-
 }

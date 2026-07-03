@@ -49,8 +49,7 @@ public class MeetingRoomAdminController extends BaseController {
                         request.location(),
                         request.capacity(),
                         request.isAvailable() == null || request.isAvailable());
-        MeetingRoomResult result =
-                meetingRoomAdminUseCase.create(command, admin.organizationId());
+        MeetingRoomResult result = meetingRoomAdminUseCase.create(command, admin.organizationId());
         return created(MeetingRoomResponse.from(result));
     }
 

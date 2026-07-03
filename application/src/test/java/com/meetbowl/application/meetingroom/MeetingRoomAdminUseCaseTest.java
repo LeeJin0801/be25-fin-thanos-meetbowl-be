@@ -69,7 +69,9 @@ class MeetingRoomAdminUseCaseTest {
 
         MeetingRoomAdminUseCase useCase =
                 new MeetingRoomAdminUseCase(
-                        roomRepository, new FakeBuildingRepositoryPort(), new FakeSiteRepositoryPort());
+                        roomRepository,
+                        new FakeBuildingRepositoryPort(),
+                        new FakeSiteRepositoryPort());
 
         useCase.delete(roomId);
 
@@ -96,7 +98,9 @@ class MeetingRoomAdminUseCaseTest {
 
         MeetingRoomAdminUseCase useCase =
                 new MeetingRoomAdminUseCase(
-                        roomRepository, new FakeBuildingRepositoryPort(), new FakeSiteRepositoryPort());
+                        roomRepository,
+                        new FakeBuildingRepositoryPort(),
+                        new FakeSiteRepositoryPort());
 
         MeetingRoomResult result = useCase.changeAvailability(roomId, false);
 

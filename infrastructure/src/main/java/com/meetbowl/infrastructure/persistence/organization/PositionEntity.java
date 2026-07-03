@@ -1,12 +1,12 @@
 package com.meetbowl.infrastructure.persistence.organization;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-
-import java.util.UUID;
 
 import com.meetbowl.domain.organization.Position;
 import com.meetbowl.domain.organization.ReferenceStatus;
@@ -54,6 +54,13 @@ public class PositionEntity extends BaseEntity {
 
     Position toDomain() {
         return new Position(
-                getId(), affiliateId, name, code, status, sortOrder, getCreatedAt(), getUpdatedAt());
+                getId(),
+                affiliateId,
+                name,
+                code,
+                status,
+                sortOrder,
+                getCreatedAt(),
+                getUpdatedAt());
     }
 }

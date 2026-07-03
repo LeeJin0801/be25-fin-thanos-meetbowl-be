@@ -59,22 +59,28 @@ public class InitializeLocalAccountsUseCase {
                     localUser("admin", "한화 시스템 관리자", UserRole.ADMIN, affiliateId, passwordHash));
         }
         if (user1.isEmpty()) {
-            userRepositoryPort.save(localUser("user1", "로컬 사용자 1", UserRole.USER, affiliateId, passwordHash));
+            userRepositoryPort.save(
+                    localUser("user1", "로컬 사용자 1", UserRole.USER, affiliateId, passwordHash));
         }
         if (user2.isEmpty()) {
-            userRepositoryPort.save(localUser("user2", "로컬 사용자 2", UserRole.USER, affiliateId, passwordHash));
+            userRepositoryPort.save(
+                    localUser("user2", "로컬 사용자 2", UserRole.USER, affiliateId, passwordHash));
         }
     }
 
     private UUID resolveAffiliateId(
             java.util.Optional<User> existingUser, String name, String code, int sortOrder) {
-        return existingUser.map(User::affiliateId).filter(Objects::nonNull).orElseGet(() -> createLocalAffiliate(name, code, sortOrder));
+        return existingUser
+                .map(User::affiliateId)
+                .filter(Objects::nonNull)
+                .orElseGet(() -> createLocalAffiliate(name, code, sortOrder));
     }
 
     private UUID createLocalAffiliate(String name, String code, int sortOrder) {
         Affiliate affiliate =
                 affiliateRepositoryPort.save(
-                        new Affiliate(null, name, code, ReferenceStatus.ACTIVE, sortOrder, null, null));
+                        new Affiliate(
+                                null, name, code, ReferenceStatus.ACTIVE, sortOrder, null, null));
         return affiliate.id();
     }
 

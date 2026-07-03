@@ -76,9 +76,7 @@ public class MailEntity extends BaseEntity {
     private List<UUID> recipientUserIds = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(
-            name = "mail_external_recipient",
-            joinColumns = @JoinColumn(name = "mail_id"))
+    @CollectionTable(name = "mail_external_recipient", joinColumns = @JoinColumn(name = "mail_id"))
     @OrderColumn(name = "recipient_order", nullable = false)
     private List<ExternalMailRecipientValue> externalRecipients = new ArrayList<>();
 

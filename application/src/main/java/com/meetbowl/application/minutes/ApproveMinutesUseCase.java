@@ -135,7 +135,9 @@ public class ApproveMinutesUseCase {
 
     private String body(Minutes minutes) {
         String summary = blankToFallback(minutes.summary(), "요약이 없습니다.");
-        String content = blankToFallback(minutesContentTextExtractor.extract(minutes.content()), "본문이 없습니다.");
+        String content =
+                blankToFallback(
+                        minutesContentTextExtractor.extract(minutes.content()), "본문이 없습니다.");
         return """
                 안녕하세요.
 

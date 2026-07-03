@@ -105,8 +105,7 @@ class GetMailDetailUseCaseTest {
 
         BusinessException exception =
                 assertThrows(
-                        BusinessException.class,
-                        () -> useCase.execute(mailId, UUID.randomUUID()));
+                        BusinessException.class, () -> useCase.execute(mailId, UUID.randomUUID()));
 
         assertEquals(ErrorCode.MAIL_FORBIDDEN_ACCESS, exception.errorCode());
     }
@@ -185,7 +184,8 @@ class GetMailDetailUseCaseTest {
         }
 
         @Override
-        public List<MailboxEntry> findTrashPageByOwnerUserId(UUID ownerUserId, int offset, int limit) {
+        public List<MailboxEntry> findTrashPageByOwnerUserId(
+                UUID ownerUserId, int offset, int limit) {
             return List.of();
         }
 

@@ -33,7 +33,9 @@ class GetMinutesGenerationContextUseCaseTest {
         assertEquals(expected.startedAt(), result.startedAt());
         assertEquals(expected.endedAt(), result.endedAt());
         assertEquals(expected.segments().size(), result.segments().size());
-        assertEquals(expected.segments().getFirst().sourceText(), result.segments().getFirst().sourceText());
+        assertEquals(
+                expected.segments().getFirst().sourceText(),
+                result.segments().getFirst().sourceText());
         assertEquals(expected.rawTranscript(), result.rawTranscript());
         assertEquals(expected.participants().size(), result.participants().size());
     }

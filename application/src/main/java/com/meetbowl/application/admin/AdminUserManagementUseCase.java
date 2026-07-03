@@ -112,10 +112,7 @@ public class AdminUserManagementUseCase {
         UserStatus status = UserStatus.ACTIVE;
         UUID affiliateId = requireAdminAffiliateId(command.adminAffiliateId());
         validateOrganizationReferences(
-                affiliateId,
-                command.departmentId(),
-                command.teamId(),
-                command.positionId());
+                affiliateId, command.departmentId(), command.teamId(), command.positionId());
         ensureLoginIdIsUnique(command.loginId());
         ensureEmailIsUnique(command.email(), null);
 
@@ -136,7 +133,9 @@ public class AdminUserManagementUseCase {
                                 command.teamId(),
                                 true,
                                 command.activeFrom(),
-                                command.activeUntil() == null ? DEFAULT_ACTIVE_UNTIL : command.activeUntil(),
+                                command.activeUntil() == null
+                                        ? DEFAULT_ACTIVE_UNTIL
+                                        : command.activeUntil(),
                                 now,
                                 now));
 
@@ -252,10 +251,7 @@ public class AdminUserManagementUseCase {
         UUID targetAffiliateId =
                 command.affiliateId() != null ? command.affiliateId() : current.affiliateId();
         validateOrganizationReferences(
-                targetAffiliateId,
-                command.departmentId(),
-                command.teamId(),
-                command.positionId());
+                targetAffiliateId, command.departmentId(), command.teamId(), command.positionId());
 
         ensureTargetAffiliateMatchesAdminScope(targetAffiliateId, adminAffiliateId);
         ensureEmailIsUnique(command.email(), current.id());
@@ -578,8 +574,7 @@ public class AdminUserManagementUseCase {
     }
 
     /**
-     * 관리자 회원 생성은 현재 로그인한 관리자의 계열사 범위 안에서만 허용한다.
-     * 인증 토큰에 계열사 정보가 없다면 조직 소속을 결정할 수 없으므로 요청 자체를 거절한다.
+     * 관리자 회원 생성은 현재 로그인한 관리자의 계열사 범위 안에서만 허용한다. 인증 토큰에 계열사 정보가 없다면 조직 소속을 결정할 수 없으므로 요청 자체를 거절한다.
      */
     private UUID requireAdminAffiliateId(UUID adminAffiliateId) {
         if (adminAffiliateId == null) {
@@ -1052,8 +1047,7 @@ public class AdminUserManagementUseCase {
             return;
         }
         if (!Objects.equals(user.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
         }
     }
 
@@ -1063,8 +1057,7 @@ public class AdminUserManagementUseCase {
             return;
         }
         if (!Objects.equals(targetAffiliateId, adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 회원은 관리할 수 없습니다.");
         }
     }
 }

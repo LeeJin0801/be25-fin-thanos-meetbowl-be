@@ -1,7 +1,6 @@
 package com.meetbowl.application.user;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
