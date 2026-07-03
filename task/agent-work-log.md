@@ -1605,3 +1605,19 @@
   Community tests now follow the current anonymous display policy: posts expect `글쓴이`, comments use per-post alias numbering, and like/comment use cases include the notification dispatch dependency required by the latest implementation.
 - Verification:
   Passed: `/bin/zsh -lc "GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:compileTestJava :app-api:compileTestJava --no-daemon --console=plain"`
+
+2026-07-03 approved minutes RAG metadata enrichment
+
+- Purpose:
+  Improve chatbot answers for date/title-based meeting minutes questions by making approved minutes indexing include searchable meeting metadata.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/minutes/ApproveMinutesUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/minutes/MinutesUseCaseTest.java`,
+  `docs/api-spec.md`,
+  and this log.
+- Behavior:
+  Approved minutes `document.index.requested` events now use `회의록 - {회의 제목}` as the document title when the meeting title is available.
+  The indexed text now starts with plain-text metadata lines for meeting title, start/end time, reviewer, reviewer department, and approval time before the extracted minutes body.
+  Existing access scope behavior is unchanged: meeting attendees and the reviewer remain the allowed users for RAG search.
+- Verification:
+  Passed: `./gradlew :application:test --tests com.meetbowl.application.minutes.MinutesUseCaseTest --no-daemon --console=plain`
