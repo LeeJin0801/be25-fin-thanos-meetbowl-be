@@ -146,6 +146,20 @@ class MinutesUseCaseTest {
         assertEquals(
                 List.of(fixture.hostUserId, fixture.participantUserId),
                 mailCaptor.getValue().recipientUserIds());
+        assertEquals("[회의록 공유] 주간 회의", mailCaptor.getValue().subject());
+        assertEquals(
+                """
+                안녕하세요.
+
+                주간 회의 회의록을 공유드립니다.
+
+                [회의 요약]
+                회의 요약
+
+                [회의록 본문]
+                회의록 본문
+                """.trim(),
+                mailCaptor.getValue().body());
         assertEquals("MINUTES_SHARE", mailCaptor.getValue().bodyType());
         assertEquals("MEETING_MINUTES", mailCaptor.getValue().relatedResourceType());
         assertEquals(result.minutesId(), mailCaptor.getValue().relatedResourceId());
@@ -248,6 +262,45 @@ class MinutesUseCaseTest {
                                         false));
 
         assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
+    }
+
+    @Test
+    void nonReviewerParticipantCannotGetDraftMinutesBeforeApproval() {
+        Fixture fixture = new Fixture();
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        BusinessException exception =
+                assertThrows(
+                        BusinessException.class,
+                        () ->
+                                useCase.get(
+                                        fixture.meetingId,
+                                        fixture.participantUserId,
+                                        fixture.organizationId,
+                                        false));
+
+        assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
+    }
+
+    @Test
+    void participantCanGetApprovedMinutes() {
+        Fixture fixture = new Fixture();
+        fixture.repository.minutes =
+                fixture.repository.minutes.approve(fixture.reviewerUserId, fixture.now);
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        MinutesResult result =
+                useCase.get(
+                        fixture.meetingId,
+                        fixture.participantUserId,
+                        fixture.organizationId,
+                        false);
+
+        assertEquals("APPROVED", result.status());
     }
 
     @Test
