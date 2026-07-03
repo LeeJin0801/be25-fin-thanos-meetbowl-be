@@ -141,7 +141,8 @@ class MinutesFavoriteUseCaseTest {
     void addMinutesFavoriteIsIdempotent() {
         Fixture fixture = new Fixture();
         AddMinutesFavoriteUseCase useCase =
-                new AddMinutesFavoriteUseCase(fixture.repository, fixture.favoriteRepository);
+                new AddMinutesFavoriteUseCase(
+                        fixture.repository, fixture.favoriteRepository, fixture.attendeeRepository);
 
         useCase.execute(
                 fixture.reviewerUserId, fixture.organizationId, fixture.repository.minutes.id());
@@ -155,7 +156,8 @@ class MinutesFavoriteUseCaseTest {
     void otherOrganizationCannotFavoriteMinutes() {
         Fixture fixture = new Fixture();
         AddMinutesFavoriteUseCase useCase =
-                new AddMinutesFavoriteUseCase(fixture.repository, fixture.favoriteRepository);
+                new AddMinutesFavoriteUseCase(
+                        fixture.repository, fixture.favoriteRepository, fixture.attendeeRepository);
 
         BusinessException exception =
                 assertThrows(
@@ -164,6 +166,28 @@ class MinutesFavoriteUseCaseTest {
                                 useCase.execute(
                                         fixture.reviewerUserId,
                                         UUID.randomUUID(),
+                                        fixture.repository.minutes.id()));
+
+        assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
+    }
+
+    @Test
+    void nonParticipantCannotFavoriteMinutes() {
+        Fixture fixture = new Fixture();
+        UUID nonParticipantUserId = UUID.randomUUID();
+        fixture.repository.minutes =
+                fixture.repository.minutes.approve(fixture.reviewerUserId, fixture.now);
+        AddMinutesFavoriteUseCase useCase =
+                new AddMinutesFavoriteUseCase(
+                        fixture.repository, fixture.favoriteRepository, fixture.attendeeRepository);
+
+        BusinessException exception =
+                assertThrows(
+                        BusinessException.class,
+                        () ->
+                                useCase.execute(
+                                        nonParticipantUserId,
+                                        fixture.organizationId,
                                         fixture.repository.minutes.id()));
 
         assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
@@ -193,15 +217,17 @@ class MinutesFavoriteUseCaseTest {
         private final FakeMinutesFavoriteRepository favoriteRepository =
                 new FakeMinutesFavoriteRepository();
         private final FakeMeetingAttendeeRepository attendeeRepository =
-                new FakeMeetingAttendeeRepository(meetingId);
+                new FakeMeetingAttendeeRepository(meetingId, reviewerUserId);
     }
 
     private static class FakeMeetingAttendeeRepository implements MeetingAttendeeRepositoryPort {
 
         private List<UUID> attendeeMeetingIds;
+        private final UUID attendeeUserId;
 
-        private FakeMeetingAttendeeRepository(UUID meetingId) {
+        private FakeMeetingAttendeeRepository(UUID meetingId, UUID attendeeUserId) {
             this.attendeeMeetingIds = List.of(meetingId);
+            this.attendeeUserId = attendeeUserId;
         }
 
         @Override
@@ -216,7 +242,15 @@ class MinutesFavoriteUseCaseTest {
 
         @Override
         public List<MeetingAttendee> findByMeetingId(UUID meetingId) {
-            return List.of();
+            return attendeeMeetingIds.contains(meetingId)
+                    ? List.of(
+                            MeetingAttendee.of(
+                                    UUID.randomUUID(),
+                                    meetingId,
+                                    attendeeUserId,
+                                    AttendeeRole.PARTICIPANT,
+                                    AttendanceStatus.ACCEPTED))
+                    : List.of();
         }
 
         @Override

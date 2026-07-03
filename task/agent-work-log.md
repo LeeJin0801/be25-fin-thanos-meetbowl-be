@@ -1656,3 +1656,14 @@
 - 검증:
   Passed `./gradlew spotlessApply :application:test --tests com.meetbowl.application.minutes.MinutesFavoriteUseCaseTest :app-api:test --tests com.meetbowl.api.minutes.MinutesListControllerTest --console plain`
   Passed `npm run build`
+
+2026-07-03 Minutes favorite permission hardening
+
+- 작업 목적: 회의록 즐겨찾기 등록 API가 같은 조직 여부만 확인하던 틈을 막고, 실제로 사용자가 읽을 수 있는 회의록만 즐겨찾기할 수 있게 한다.
+- 변경 파일: `application/minutes/AddMinutesFavoriteUseCase`, `application/minutes/MinutesFavoriteUseCaseTest`, `task/agent-work-log.md`
+- 동작 변경:
+  `POST /api/v1/minutes/{minutesId}/favorite`는 이제 회의록 조직 경계뿐 아니라 회의 참석자 여부와 `MinutesAccessValidator.ensureReadable`까지 확인한다.
+  비참석자가 같은 조직의 회의록 ID를 알고 직접 호출해도 즐겨찾기 등록이 거절된다.
+  검토자는 승인 전 회의록도 기존 읽기 권한 규칙에 따라 즐겨찾기할 수 있고, 비검토자는 승인/공유/삭제예정 상태의 참석 회의록만 즐겨찾기할 수 있다.
+- 검증:
+  Passed `./gradlew spotlessApply :application:test --tests com.meetbowl.application.minutes.MinutesFavoriteUseCaseTest :app-api:test --tests com.meetbowl.api.minutes.MinutesListControllerTest --console plain`
