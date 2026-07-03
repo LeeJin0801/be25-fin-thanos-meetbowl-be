@@ -73,8 +73,7 @@ public class ListCommentsUseCase {
                         item ->
                                 CommentListItemResult.of(
                                         item,
-                                        aliasByUser.getOrDefault(
-                                                item.authorUserId(), "익명"),
+                                        aliasByUser.getOrDefault(item.authorUserId(), "익명"),
                                         item.authorUserId().equals(requesterId),
                                         likedCommentIds.contains(item.id())))
                 .toList();

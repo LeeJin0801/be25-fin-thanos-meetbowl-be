@@ -13,8 +13,8 @@ import com.meetbowl.domain.notification.NotificationType;
 /**
  * 메일 발송 결과를 사용자 알림으로 연결하는 application 서비스다.
  *
- * <p>메일 저장과 수신자 메일함 생성이 끝난 뒤 같은 트랜잭션에서 알림 행을 생성한다. 실시간 SSE 전달은
- * {@link DispatchNotificationUseCase}가 커밋 이후에 처리하므로, 메일 저장이 롤백되면 알림도 함께 롤백된다.
+ * <p>메일 저장과 수신자 메일함 생성이 끝난 뒤 같은 트랜잭션에서 알림 행을 생성한다. 실시간 SSE 전달은 {@link DispatchNotificationUseCase}가
+ * 커밋 이후에 처리하므로, 메일 저장이 롤백되면 알림도 함께 롤백된다.
  */
 @Service
 public class MailNotificationService {

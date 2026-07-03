@@ -41,7 +41,11 @@ public class SendMeetingExternalInvitationMailUseCase {
     }
 
     @Transactional
-    public void execute(UUID organizationId, UUID senderUserId, Meeting meeting, List<MeetingExternalInvitee> invitees) {
+    public void execute(
+            UUID organizationId,
+            UUID senderUserId,
+            Meeting meeting,
+            List<MeetingExternalInvitee> invitees) {
         if (invitees == null || invitees.isEmpty()) {
             return;
         }
@@ -53,7 +57,10 @@ public class SendMeetingExternalInvitationMailUseCase {
                         senderUserId,
                         List.of(senderUserId),
                         invitees.stream()
-                                .map(invitee -> new ExternalMailRecipient(invitee.name(), invitee.email()))
+                                .map(
+                                        invitee ->
+                                                new ExternalMailRecipient(
+                                                        invitee.name(), invitee.email()))
                                 .toList(),
                         "[외부 회의 초대] " + meeting.title(),
                         buildBody(meeting, invitees),

@@ -38,14 +38,16 @@ public class MeetingSiteAdminController extends BaseController {
     /** 사이트 목록 조회. */
     @GetMapping
     public ApiResponse<List<SiteResponse>> getSites(@CurrentUser AuthenticatedUser admin) {
-        return ok(siteAdminUseCase.list(admin.organizationId()).stream().map(SiteResponse::from).toList());
+        return ok(
+                siteAdminUseCase.list(admin.organizationId()).stream()
+                        .map(SiteResponse::from)
+                        .toList());
     }
 
     /** 사이트 등록. */
     @PostMapping
     public ResponseEntity<ApiResponse<SiteResponse>> createSite(
-            @CurrentUser AuthenticatedUser admin,
-            @Valid @RequestBody SiteRequest request) {
+            @CurrentUser AuthenticatedUser admin, @Valid @RequestBody SiteRequest request) {
         return created(
                 SiteResponse.from(
                         siteAdminUseCase.create(
@@ -61,7 +63,10 @@ public class MeetingSiteAdminController extends BaseController {
         return ok(
                 SiteResponse.from(
                         siteAdminUseCase.update(
-                                siteId, admin.organizationId(), request.name(), request.address())));
+                                siteId,
+                                admin.organizationId(),
+                                request.name(),
+                                request.address())));
     }
 
     /** 사이트 삭제(하위 건물이 있으면 차단). */

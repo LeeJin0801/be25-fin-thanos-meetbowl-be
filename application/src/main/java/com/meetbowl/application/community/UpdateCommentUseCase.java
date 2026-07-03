@@ -7,8 +7,8 @@ import com.meetbowl.common.exception.BusinessException;
 import com.meetbowl.common.exception.ErrorCode;
 import com.meetbowl.domain.community.Comment;
 import com.meetbowl.domain.community.CommentLikeRepositoryPort;
-import com.meetbowl.domain.community.CommunityCommentQueryPort;
 import com.meetbowl.domain.community.CommentRepositoryPort;
+import com.meetbowl.domain.community.CommunityCommentQueryPort;
 import com.meetbowl.domain.community.Post;
 import com.meetbowl.domain.community.PostRepositoryPort;
 

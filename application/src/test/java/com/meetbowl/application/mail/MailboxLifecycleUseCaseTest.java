@@ -176,7 +176,8 @@ class MailboxLifecycleUseCaseTest {
         }
 
         @Override
-        public List<MailboxEntry> findTrashPageByOwnerUserId(UUID ownerUserId, int offset, int limit) {
+        public List<MailboxEntry> findTrashPageByOwnerUserId(
+                UUID ownerUserId, int offset, int limit) {
             return List.of();
         }
 

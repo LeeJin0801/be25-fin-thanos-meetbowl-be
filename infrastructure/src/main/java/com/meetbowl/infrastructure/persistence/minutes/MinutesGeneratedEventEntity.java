@@ -14,9 +14,7 @@ import com.meetbowl.infrastructure.persistence.common.BaseEntity;
 @Table(
         name = "minutes_generated_event_inbox",
         uniqueConstraints =
-                @UniqueConstraint(
-                        name = "uk_minutes_generated_event_id",
-                        columnNames = "event_id"))
+                @UniqueConstraint(name = "uk_minutes_generated_event_id", columnNames = "event_id"))
 public class MinutesGeneratedEventEntity extends BaseEntity {
 
     @Column(name = "event_id", nullable = false, columnDefinition = "BINARY(16)")

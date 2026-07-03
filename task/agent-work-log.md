@@ -1606,6 +1606,42 @@
 - Verification:
   Passed: `/bin/zsh -lc "GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:compileTestJava :app-api:compileTestJava --no-daemon --console=plain"`
 
+2026-07-02 minutes access policy hardening and share-mail body alignment
+
+- Purpose:
+  Align the minutes read policy with the agreed rule set: reviewer-only before approval, attendee-only after approval, no admin bypass, and shared mail acting as a notification rather than a new ACL source.
+  At the same time, make approved-minutes share mails send summary plus readable original body text without embedding a direct minutes link.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/minutes/GetMinutesUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/minutes/ApproveMinutesUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/minutes/MinutesUseCaseTest.java`,
+  `app-api/src/main/java/com/meetbowl/api/minutes/MinutesController.java`,
+  and this log.
+- Behavior:
+  Minutes detail reads no longer accept an admin-only bypass path; the caller must now be an actual meeting attendee, and the existing status rule still keeps non-reviewer attendees out until approval.
+  Before approval, only the designated reviewer can open the minutes; after approval/share, only meeting attendees can read them, even if a mail was sent separately.
+  Automatic approved-minutes share mail now contains the meeting title, summary, and text-extracted minutes body, and no longer includes `/app/minutes/{meetingId}` as a direct link body.
+- Verification:
+ Passed: `bash ./gradlew :application:test --tests com.meetbowl.application.minutes.MinutesUseCaseTest`
+ Passed: `bash ./gradlew :app-api:compileJava`
+
+2026-07-02 main minutes controller test compile hotfix
+
+- Purpose:
+  Repair the `main` branch CI failure where `MinutesControllerTest` expected `GetMinutesUseCase#get` to receive the authenticated user's admin flag, but the main-branch application/controller code still exposed the older 3-argument call.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/minutes/GetMinutesUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/minutes/MinutesUseCaseTest.java`,
+  `app-api/src/main/java/com/meetbowl/api/minutes/MinutesController.java`,
+  and this log.
+- Behavior:
+  `GET /api/v1/meetings/{meetingId}/minutes` now passes `user.isAdmin()` from the API layer into the minutes read use case.
+  The use case signature is restored to the 4-argument form expected by the existing controller test.
+  Admin users in the same organization can read minutes without meeting-attendee membership, while non-admin users still go through attendee and readable-status validation.
+ Application tests now pass the explicit non-admin flag for normal user reads and cover the admin-without-participation read path.
+- Verification:
+  Passed: `./gradlew test --no-daemon`
+
 2026-07-03 approved minutes RAG metadata enrichment
 
 - Purpose:
@@ -1621,3 +1657,18 @@
   Existing access scope behavior is unchanged: meeting attendees and the reviewer remain the allowed users for RAG search.
 - Verification:
   Passed: `./gradlew :application:test --tests com.meetbowl.application.minutes.MinutesUseCaseTest --no-daemon --console=plain`
+
+2026-07-03 Workspace favorite minutes filter
+
+- 작업 목적: 개인 워크스페이스의 보관된 회의록 영역이 전체 회의록이 아니라 사용자가 즐겨찾기한 회의록만 표시하도록 API 호출과 서버 필터를 맞춘다.
+- 변경 파일:
+  Backend: `app-api/minutes/MinutesListController`, `application/minutes/GetMinutesListUseCase`, `MinutesListControllerTest`, `MinutesFavoriteUseCaseTest`, `docs/api-spec.md`
+  Frontend: `meetbowl-fe/src/lib/minutes.js`, `meetbowl-fe/src/pages/workspace/WorkspacePage.vue`
+- 동작 변경:
+  `GET /api/v1/minutes`가 기존 `keyword` 외에 `favoriteOnly=true` query parameter를 받는다.
+  `favoriteOnly=true`일 때도 기존 참석 회의 범위와 `MinutesAccessValidator`의 읽기 권한 필터를 먼저 적용하고, 그 결과에서 현재 사용자가 즐겨찾기한 회의록만 반환한다.
+  개인 워크스페이스 회의록 탭은 `listMinutes({ favoriteOnly: true })`로 조회한다.
+  일반 회의록 페이지는 기존처럼 `/minutes`를 호출하므로 참석한 회의 중 검토자는 미승인 회의록까지, 비검토자는 승인/공유/삭제예정 회의록만 볼 수 있다.
+- 검증:
+  Passed `./gradlew spotlessApply :application:test --tests com.meetbowl.application.minutes.MinutesFavoriteUseCaseTest :app-api:test --tests com.meetbowl.api.minutes.MinutesListControllerTest --console plain`
+  Passed `npm run build`

@@ -167,15 +167,41 @@ public class ApproveMinutesUseCase {
     }
 
     private String subject(Minutes minutes) {
-        MinutesMeetingMetadata metadata =
-                metadataAssembler.assemble(
-                        minutes.meetingId(), minutes.organizationId(), minutes.reviewerUserId());
-        String title = metadata.title() == null ? "회의록" : metadata.title();
-        return "[회의록 공유] " + title;
+        return "[회의록 공유] " + subjectTitle(minutes);
     }
 
     private String body(Minutes minutes) {
-        return "/app/minutes/" + minutes.meetingId();
+        String summary = blankToFallback(minutes.summary(), "요약이 없습니다.");
+        String content =
+                blankToFallback(
+                        minutesContentTextExtractor.extract(minutes.content()), "본문이 없습니다.");
+        return """
+                안녕하세요.
+
+                %s 회의록을 공유드립니다.
+
+                [회의 요약]
+                %s
+
+                [회의록 본문]
+                %s
+                """
+                .formatted(subjectTitle(minutes), summary, content)
+                .trim();
+    }
+
+    private String subjectTitle(Minutes minutes) {
+        MinutesMeetingMetadata metadata =
+                metadataAssembler.assemble(
+                        minutes.meetingId(), minutes.organizationId(), minutes.reviewerUserId());
+        return metadata.title() == null ? "회의록" : metadata.title();
+    }
+
+    private String blankToFallback(String value, String fallback) {
+        if (value == null || value.isBlank()) {
+            return fallback;
+        }
+        return value.trim();
     }
 
     private UUID deterministicIdempotencyKey(String value) {

@@ -32,14 +32,7 @@ class MailNotificationServiceTest {
     void notifiesNormalMailRecipientsAsMailReceived() {
         UUID mailId = UUID.randomUUID();
         UUID recipientId = UUID.randomUUID();
-        Mail mail =
-                mail(
-                        mailId,
-                        List.of(recipientId),
-                        "일반 메일",
-                        MailBodyType.TEXT,
-                        null,
-                        null);
+        Mail mail = mail(mailId, List.of(recipientId), "일반 메일", MailBodyType.TEXT, null, null);
 
         service.notifyRecipients(mail);
 

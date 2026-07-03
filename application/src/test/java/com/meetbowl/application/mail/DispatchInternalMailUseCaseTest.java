@@ -53,7 +53,8 @@ class DispatchInternalMailUseCaseTest {
             mock(MailboxEntryRepositoryPort.class);
     private final UserRepositoryPort userRepository = mock(UserRepositoryPort.class);
     private final MailDeliveryEventPort deliveryEventPort = mock(MailDeliveryEventPort.class);
-    private final MailNotificationService mailNotificationService = mock(MailNotificationService.class);
+    private final MailNotificationService mailNotificationService =
+            mock(MailNotificationService.class);
 
     private final DispatchInternalMailUseCase useCase =
             new DispatchInternalMailUseCase(

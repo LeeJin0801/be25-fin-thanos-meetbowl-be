@@ -225,12 +225,8 @@ class AdminOrganizationControllerTest {
                                         """
                                                 .formatted(AFFILIATE_ID)))
                 .andExpect(status().isConflict())
-                .andExpect(
-                        jsonPath("$.error.code")
-                                .value("ORGANIZATION_SORT_ORDER_DUPLICATED"))
-                .andExpect(
-                        jsonPath("$.error.message")
-                                .value("이미 사용 중인 순서입니다. 다른 순서를 입력해 주세요."));
+                .andExpect(jsonPath("$.error.code").value("ORGANIZATION_SORT_ORDER_DUPLICATED"))
+                .andExpect(jsonPath("$.error.message").value("이미 사용 중인 순서입니다. 다른 순서를 입력해 주세요."));
     }
 
     @Test
@@ -262,7 +258,8 @@ class AdminOrganizationControllerTest {
 
     @Test
     void updateDepartmentStatusSuccess() throws Exception {
-        given(useCase.updateDepartmentStatus(any(), any())).willReturn(departmentResult("INACTIVE"));
+        given(useCase.updateDepartmentStatus(any(), any()))
+                .willReturn(departmentResult("INACTIVE"));
 
         mockMvc.perform(
                         patch(
@@ -436,7 +433,8 @@ class AdminOrganizationControllerTest {
                                           "status": "ACTIVE",
                                           "sortOrder": 1
                                         }
-                                        """.formatted(AFFILIATE_ID)))
+                                        """
+                                                .formatted(AFFILIATE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.positionId").value(POSITION_ID.toString()));
     }
@@ -459,7 +457,8 @@ class AdminOrganizationControllerTest {
                                           "status": "ACTIVE",
                                           "sortOrder": 1
                                         }
-                                        """.formatted(AFFILIATE_ID)))
+                                        """
+                                                .formatted(AFFILIATE_ID)))
                 .andExpect(status().isOk());
     }
 
@@ -482,7 +481,8 @@ class AdminOrganizationControllerTest {
                                           "status": "ACTIVE",
                                           "sortOrder": 2
                                         }
-                                        """.formatted(AFFILIATE_ID)))
+                                        """
+                                                .formatted(AFFILIATE_ID)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.positionId").value(POSITION_ID.toString()));
     }

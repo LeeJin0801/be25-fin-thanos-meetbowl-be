@@ -91,7 +91,14 @@ class MyProfileUseCaseTest {
                         NOW));
         positionRepository.save(
                 new Position(
-                        POSITION_ID, AFFILIATE_ID, "Position", "POS", ReferenceStatus.ACTIVE, 1, NOW, NOW));
+                        POSITION_ID,
+                        AFFILIATE_ID,
+                        "Position",
+                        "POS",
+                        ReferenceStatus.ACTIVE,
+                        1,
+                        NOW,
+                        NOW));
 
         userRepository.save(createUser(USER_ID, "user01", "user01@example.com", UserRole.USER));
         useCase =

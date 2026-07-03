@@ -59,7 +59,8 @@ public class SiteAdminUseCase {
 
     @Transactional
     public SiteResult create(UUID adminAffiliateId, String name, String address) {
-        return SiteResult.from(siteRepositoryPort.save(Site.create(adminAffiliateId, name, address)));
+        return SiteResult.from(
+                siteRepositoryPort.save(Site.create(adminAffiliateId, name, address)));
     }
 
     @Transactional
@@ -67,7 +68,11 @@ public class SiteAdminUseCase {
         Site site = requireSite(siteId);
         ensureAccessible(site, adminAffiliateId);
         return SiteResult.from(
-                siteRepositoryPort.save(site.change(adminAffiliateId == null ? site.affiliateId() : adminAffiliateId, name, address)));
+                siteRepositoryPort.save(
+                        site.change(
+                                adminAffiliateId == null ? site.affiliateId() : adminAffiliateId,
+                                name,
+                                address)));
     }
 
     @Transactional
@@ -92,8 +97,7 @@ public class SiteAdminUseCase {
             return;
         }
         if (!Objects.equals(site.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 사이트는 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 사이트는 관리할 수 없습니다.");
         }
     }
 }

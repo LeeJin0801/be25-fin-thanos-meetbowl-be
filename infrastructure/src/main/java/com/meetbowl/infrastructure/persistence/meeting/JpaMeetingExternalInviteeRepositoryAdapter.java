@@ -21,8 +21,8 @@ public class JpaMeetingExternalInviteeRepositoryAdapter
 
     @Override
     public List<MeetingExternalInvitee> saveAll(List<MeetingExternalInvitee> invitees) {
-        return repository.saveAll(
-                        invitees.stream().map(MeetingExternalInviteeEntity::from).toList())
+        return repository
+                .saveAll(invitees.stream().map(MeetingExternalInviteeEntity::from).toList())
                 .stream()
                 .map(MeetingExternalInviteeEntity::toDomain)
                 .toList();

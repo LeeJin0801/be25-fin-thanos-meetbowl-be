@@ -1,6 +1,7 @@
 package com.meetbowl.api.minutes;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -55,7 +56,7 @@ class MinutesListControllerTest {
 
     @Test
     void getMinutesList() throws Exception {
-        given(getMinutesListUseCase.execute(any(), any(), any()))
+        given(getMinutesListUseCase.execute(any(), any(), any(), anyBoolean()))
                 .willReturn(
                         List.of(
                                 new MinutesListItemResult(
@@ -77,6 +78,7 @@ class MinutesListControllerTest {
         mockMvc.perform(
                         get("/api/v1/minutes")
                                 .param("keyword", "meeting")
+                                .param("favoriteOnly", "true")
                                 .requestAttr(
                                         AuthenticatedUserAttributes.CURRENT_USER,
                                         authenticatedUser()))
@@ -88,7 +90,7 @@ class MinutesListControllerTest {
                 .andExpect(jsonPath("$.data[0].attendeeCount").value(3))
                 .andExpect(jsonPath("$.data[0].reviewerName").value("Reviewer"));
 
-        verify(getMinutesListUseCase).execute(USER_ID, ORGANIZATION_ID, "meeting");
+        verify(getMinutesListUseCase).execute(USER_ID, ORGANIZATION_ID, "meeting", true);
     }
 
     @Test

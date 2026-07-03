@@ -417,6 +417,7 @@ AI 서버는 RabbitMQ `meeting.ended`를 받은 뒤 시스템 전용
 - `minutes.generated`는 `eventId` inbox로 멱등 처리하며 `DRAFT`만 재생성 결과로 교체할 수 있다.
 
 `GET /minutes`는 `keyword` query parameter로 `summary`, `content`를 검색할 수 있다.
+개인 워크스페이스의 보관된 회의록처럼 즐겨찾기한 회의록만 필요한 경우 `favoriteOnly=true`를 함께 전달한다.
 목록 응답에는 사용자별 즐겨찾기 여부를 나타내는 `favorite` 필드가 포함된다.
 목록 항목은 `minutesId`, `meetingId`, `reviewerUserId`, `status`, `summary`, `approvedAt`, `favorite`와
 화면 표시용 회의 메타데이터 `meetingTitle`, `meetingStartedAt`, `meetingEndedAt`, `attendeeCount`,

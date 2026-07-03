@@ -1,6 +1,5 @@
 package com.meetbowl.application.community;
 
-import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;

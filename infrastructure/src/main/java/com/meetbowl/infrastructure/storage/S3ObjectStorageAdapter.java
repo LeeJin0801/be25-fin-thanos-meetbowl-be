@@ -62,8 +62,7 @@ public class S3ObjectStorageAdapter implements ObjectStoragePort {
                     response.contentType() == null || response.contentType().isBlank()
                             ? "application/octet-stream"
                             : response.contentType();
-            long contentLength =
-                    response.contentLength() == null ? -1L : response.contentLength();
+            long contentLength = response.contentLength() == null ? -1L : response.contentLength();
             return new StoredObject(responseStream, contentType, contentLength);
         } catch (NoSuchKeyException exception) {
             throw new BusinessException(ErrorCode.COMMON_NOT_FOUND, "파일 원본을 찾을 수 없습니다.");

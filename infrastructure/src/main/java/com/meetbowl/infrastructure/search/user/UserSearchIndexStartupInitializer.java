@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 /**
  * 사용자 검색 인덱스 준비는 기존 단일 배포(all)와 worker 역할에서만 수행한다.
  *
- * <p>API 전용 인스턴스까지 같은 준비 작업을 반복하게 두면 Blue/Green 대기 인스턴스도 기동 시
- * 불필요한 외부 호출을 수행하므로 startup hook에서 역할을 한 번 더 확인한다.
+ * <p>API 전용 인스턴스까지 같은 준비 작업을 반복하게 두면 Blue/Green 대기 인스턴스도 기동 시 불필요한 외부 호출을 수행하므로 startup hook에서 역할을
+ * 한 번 더 확인한다.
  */
 @Component
 public class UserSearchIndexStartupInitializer implements ApplicationRunner {

@@ -47,7 +47,8 @@ public record MinutesGenerationContextResponse(
             String sourceText,
             Long startedAtMs,
             Long endedAtMs) {
-        static TranscriptSegmentResponse from(MinutesGenerationContextResult.TranscriptSegment segment) {
+        static TranscriptSegmentResponse from(
+                MinutesGenerationContextResult.TranscriptSegment segment) {
             return new TranscriptSegmentResponse(
                     segment.segmentId(),
                     segment.sequence(),
