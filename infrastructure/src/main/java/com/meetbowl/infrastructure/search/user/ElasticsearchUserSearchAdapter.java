@@ -342,11 +342,7 @@ public class ElasticsearchUserSearchAdapter implements UserSearchIndexPort {
         filters.add(
                 objectMapper
                         .createObjectNode()
-                        .set(
-                                "term",
-                                objectMapper
-                                        .createObjectNode()
-                                        .put("deleted", false)));
+                        .set("term", objectMapper.createObjectNode().put("deleted", false)));
 
         addTermFilter(filters, "affiliateId", affiliateId);
         addTermFilter(filters, "departmentId", departmentId);
@@ -458,9 +454,7 @@ public class ElasticsearchUserSearchAdapter implements UserSearchIndexPort {
     private ObjectNode termNode(String field, String value) {
         return objectMapper
                 .createObjectNode()
-                .set(
-                        "term",
-                        objectMapper.createObjectNode().put(field, value));
+                .set("term", objectMapper.createObjectNode().put(field, value));
     }
 
     private ObjectNode rangeOrMissingNode(String field, String operator, String value) {
@@ -492,9 +486,7 @@ public class ElasticsearchUserSearchAdapter implements UserSearchIndexPort {
         rangeConfig.put(operator, value);
         return objectMapper
                 .createObjectNode()
-                .set(
-                        "range",
-                        objectMapper.createObjectNode().set(field, rangeConfig));
+                .set("range", objectMapper.createObjectNode().set(field, rangeConfig));
     }
 
     private SearchIdsPage parseSearchIdsPage(JsonNode response) {

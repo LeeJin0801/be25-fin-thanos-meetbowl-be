@@ -100,10 +100,15 @@ public class AdminOrganizationMembersExcelApplyService {
                         .orElseThrow(
                                 () ->
                                         new BusinessException(
-                                                ErrorCode.COMMON_NOT_FOUND, "Affiliate not found."));
+                                                ErrorCode.COMMON_NOT_FOUND,
+                                                "Affiliate not found."));
 
         preloadExistingReferences(
-                existingDepartments, existingTeams, existingPositions, context, scopeAffiliate.id());
+                existingDepartments,
+                existingTeams,
+                existingPositions,
+                context,
+                scopeAffiliate.id());
 
         resolveDepartments(rows.departments(), existingDepartments, context, scopeAffiliate);
         resolveTeams(rows.teams(), existingTeams, context, scopeAffiliate);
@@ -186,8 +191,7 @@ public class AdminOrganizationMembersExcelApplyService {
                 target = byHierarchy.get(departmentName);
             }
 
-            String duplicateKey =
-                    target == null ? departmentName : "id:" + target.id().toString();
+            String duplicateKey = target == null ? departmentName : "id:" + target.id().toString();
             checkDuplicate(
                     duplicateKey,
                     "부서",
@@ -251,12 +255,14 @@ public class AdminOrganizationMembersExcelApplyService {
             Integer sortNumber = parseSortNumber(row.sortNumber(), "팀", row.rowNumber(), context);
             ReferenceStatus status =
                     parseReferenceStatus(row.status(), "팀", row.rowNumber(), context);
-            if (departmentName == null || teamName == null || sortNumber == null || status == null) {
+            if (departmentName == null
+                    || teamName == null
+                    || sortNumber == null
+                    || status == null) {
                 continue;
             }
 
-            Department department =
-                    context.resolvedDepartmentsByHierarchy().get(departmentName);
+            Department department = context.resolvedDepartmentsByHierarchy().get(departmentName);
             if (department == null) {
                 addError("팀", row.rowNumber(), "departmentName", "존재하지 않는 부서 참조입니다.", context);
                 continue;
@@ -275,7 +281,9 @@ public class AdminOrganizationMembersExcelApplyService {
             }
 
             String duplicateKey =
-                    target == null ? teamKey(departmentName, teamName) : "id:" + target.id().toString();
+                    target == null
+                            ? teamKey(departmentName, teamName)
+                            : "id:" + target.id().toString();
             checkDuplicate(
                     duplicateKey,
                     "팀",
@@ -296,7 +304,8 @@ public class AdminOrganizationMembersExcelApplyService {
                             target == null ? Instant.now() : target.createdAt(),
                             Instant.now());
 
-            validateTeamUniqueness(candidate, existingTeams, context, row.rowNumber(), departmentName);
+            validateTeamUniqueness(
+                    candidate, existingTeams, context, row.rowNumber(), departmentName);
             context.resolvedTeamsByHierarchy().put(teamKey(departmentName, teamName), candidate);
             context.teamsToSave().put(candidate.id(), candidate);
             if (target == null) {
@@ -616,7 +625,8 @@ public class AdminOrganizationMembersExcelApplyService {
             }
         }
         context.resolvedDepartmentsByHierarchy()
-                .putIfAbsent(departmentName, context.departmentsToSave().get(candidate.departmentId()));
+                .putIfAbsent(
+                        departmentName, context.departmentsToSave().get(candidate.departmentId()));
     }
 
     private void validatePositionUniqueness(
@@ -780,7 +790,8 @@ public class AdminOrganizationMembersExcelApplyService {
                                     .orElse(null);
                     if (department != null
                             && Objects.equals(department.affiliateId(), scopeAffiliateId)) {
-                        context.resolvedTeamsByHierarchy().put(teamKey(department.name(), team.name()), team);
+                        context.resolvedTeamsByHierarchy()
+                                .put(teamKey(department.name(), team.name()), team);
                     }
                 });
         positions.stream()

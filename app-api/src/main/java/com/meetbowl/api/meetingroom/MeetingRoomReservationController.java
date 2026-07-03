@@ -46,9 +46,7 @@ public class MeetingRoomReservationController extends BaseController {
         List<ReservationItemResponse> responses =
                 getRoomReservationsUseCase
                         .getMyReservations(
-                                currentUser.userId(),
-                                toFilter(role),
-                                currentUser.organizationId())
+                                currentUser.userId(), toFilter(role), currentUser.organizationId())
                         .stream()
                         .map(ReservationItemResponse::from)
                         .toList();

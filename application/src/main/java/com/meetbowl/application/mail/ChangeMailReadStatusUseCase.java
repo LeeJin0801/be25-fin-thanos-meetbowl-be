@@ -57,7 +57,9 @@ public class ChangeMailReadStatusUseCase {
 
     private void markRelatedNotificationsRead(UUID ownerUserId, UUID mailId, Instant readAt) {
         notificationRepositoryPort.findUnreadByRecipientUserId(ownerUserId).stream()
-                .filter(notification -> notification.resourceType() == NotificationResourceType.MAIL)
+                .filter(
+                        notification ->
+                                notification.resourceType() == NotificationResourceType.MAIL)
                 .filter(notification -> mailId.equals(notification.resourceId()))
                 .forEach(
                         notification -> {

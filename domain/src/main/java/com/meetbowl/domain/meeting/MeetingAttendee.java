@@ -12,8 +12,8 @@ import com.meetbowl.common.exception.ErrorCode;
  * AttendeeRole})과 참석 응답 상태({@link AttendanceStatus})를 가진다. 회의는 {@code meetingId}, 사용자는 {@code
  * userId} raw UUID로 참조한다.
  *
- * <p>회의록 검토자 여부는 신분(role)과 독립적인 {@code reviewer} 플래그로 둔다. 검토자는 회의당 1명이며, 주최자(HOST)·일반 참석자(PARTICIPANT)
- * 누구나 될 수 있다(검토자 지정 규칙은 회의 생성·수정 UseCase가 강제한다).
+ * <p>회의록 검토자 여부는 신분(role)과 독립적인 {@code reviewer} 플래그로 둔다. 검토자는 회의당 1명이며, 주최자(HOST)·일반
+ * 참석자(PARTICIPANT) 누구나 될 수 있다(검토자 지정 규칙은 회의 생성·수정 UseCase가 강제한다).
  */
 public class MeetingAttendee {
 

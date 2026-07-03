@@ -11,8 +11,8 @@ import com.meetbowl.common.exception.BusinessException;
 import com.meetbowl.common.exception.ErrorCode;
 import com.meetbowl.domain.meetingroom.Building;
 import com.meetbowl.domain.meetingroom.BuildingRepositoryPort;
-import com.meetbowl.domain.meetingroom.Site;
 import com.meetbowl.domain.meetingroom.MeetingRoomRepositoryPort;
+import com.meetbowl.domain.meetingroom.Site;
 import com.meetbowl.domain.meetingroom.SiteRepositoryPort;
 
 /** 관리자 건물 기준정보 관리 UseCase다(F1, FR-095). 건물은 사이트에 속하고 회의실의 선행 데이터다. */
@@ -125,8 +125,7 @@ public class BuildingAdminUseCase {
                                         new BusinessException(
                                                 ErrorCode.COMMON_NOT_FOUND, "사이트를 찾을 수 없습니다."));
         if (!Objects.equals(site.affiliateId(), adminAffiliateId)) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 건물은 관리할 수 없습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "다른 계열사의 건물은 관리할 수 없습니다.");
         }
     }
 }

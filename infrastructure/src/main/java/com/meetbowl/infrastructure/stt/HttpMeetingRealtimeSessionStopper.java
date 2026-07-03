@@ -61,14 +61,12 @@ public class HttpMeetingRealtimeSessionStopper implements MeetingRealtimeSession
             String responseBody = readResponseBody(connection, statusCode);
             String message = extractMessage(responseBody);
             throw new BusinessException(
-                    ErrorCode.STT_PROVIDER_UNAVAILABLE,
-                    "STT 세션 종료에 실패했습니다. " + message);
+                    ErrorCode.STT_PROVIDER_UNAVAILABLE, "STT 세션 종료에 실패했습니다. " + message);
         } catch (BusinessException exception) {
             throw exception;
         } catch (Exception exception) {
             throw new BusinessException(
-                    ErrorCode.STT_PROVIDER_UNAVAILABLE,
-                    "STT 세션 종료에 실패했습니다. STT 서버 연결 상태를 확인하세요.");
+                    ErrorCode.STT_PROVIDER_UNAVAILABLE, "STT 세션 종료에 실패했습니다. STT 서버 연결 상태를 확인하세요.");
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -79,9 +77,7 @@ public class HttpMeetingRealtimeSessionStopper implements MeetingRealtimeSession
     private String readResponseBody(HttpURLConnection connection, int statusCode) {
         try {
             InputStream stream =
-                    statusCode >= 400
-                            ? connection.getErrorStream()
-                            : connection.getInputStream();
+                    statusCode >= 400 ? connection.getErrorStream() : connection.getInputStream();
             if (stream == null) {
                 return "";
             }

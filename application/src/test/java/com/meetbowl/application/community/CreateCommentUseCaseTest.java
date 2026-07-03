@@ -64,11 +64,7 @@ class CreateCommentUseCaseTest {
                 .willReturn(
                         List.of(
                                 new CommunityCommentListItem(
-                                        UUID.randomUUID(),
-                                        commenter,
-                                        "댓글 내용",
-                                        0L,
-                                        Instant.now())));
+                                        UUID.randomUUID(), commenter, "댓글 내용", 0L, Instant.now())));
 
         CommentResult result =
                 createCommentUseCase.execute(new CreateCommentCommand(postId, "댓글 내용", commenter));

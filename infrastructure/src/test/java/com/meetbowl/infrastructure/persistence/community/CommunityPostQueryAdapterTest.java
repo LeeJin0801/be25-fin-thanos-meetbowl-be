@@ -31,8 +31,8 @@ import com.meetbowl.domain.community.PostRepositoryPort;
 import com.meetbowl.infrastructure.config.InfrastructureConfig;
 
 /**
- * 게시글 조회 전용 어댑터의 쿼리 실행을 검증한다. 핵심은 (1) 좋아요/댓글 수를 한 번에 집계해 읽기 모델로 매핑하는지, (2) 검색/카테고리 필터/Hot
- * 한정이 의도대로 동작하는지다.
+ * 게시글 조회 전용 어댑터의 쿼리 실행을 검증한다. 핵심은 (1) 좋아요/댓글 수를 한 번에 집계해 읽기 모델로 매핑하는지, (2) 검색/카테고리 필터/Hot 한정이 의도대로
+ * 동작하는지다.
  */
 @SpringBootTest(classes = CommunityPostQueryAdapterTest.TestApplication.class)
 @TestPropertySource(
@@ -66,8 +66,7 @@ class CommunityPostQueryAdapterTest {
         commentRepositoryPort.save(Comment.create(post.id(), "c3", UUID.randomUUID()));
 
         Paged<CommunityPostListItem> page =
-                communityPostQueryPort.search(
-                        new CommunityPostQuery(null, null, 1, 10));
+                communityPostQueryPort.search(new CommunityPostQuery(null, null, 1, 10));
 
         assertThat(page.totalElements()).isEqualTo(1);
         CommunityPostListItem item = page.content().get(0);
@@ -85,8 +84,7 @@ class CommunityPostQueryAdapterTest {
         postRepositoryPort.save(Post.create(CommunityCategory.FREE, "무관", "관계없음", author));
 
         Paged<CommunityPostListItem> page =
-                communityPostQueryPort.search(
-                        new CommunityPostQuery(null, "spring", 1, 10));
+                communityPostQueryPort.search(new CommunityPostQuery(null, "spring", 1, 10));
 
         // 제목 또는 본문에 spring(대소문자 무시) 포함된 2건만.
         assertThat(page.totalElements()).isEqualTo(2);
@@ -152,8 +150,7 @@ class CommunityPostQueryAdapterTest {
         }
 
         Paged<CommunityPostListItem> page =
-                communityPostQueryPort.search(
-                        new CommunityPostQuery(null, null, 1, 10, true));
+                communityPostQueryPort.search(new CommunityPostQuery(null, null, 1, 10, true));
 
         // 임계값(3) 이상인 hot2, hot1만 최신순으로.
         assertThat(page.totalElements()).isEqualTo(2);
@@ -177,8 +174,7 @@ class CommunityPostQueryAdapterTest {
         }
 
         Paged<CommunityPostListItem> page =
-                communityPostQueryPort.search(
-                        new CommunityPostQuery(null, "스프링", 1, 10, true));
+                communityPostQueryPort.search(new CommunityPostQuery(null, "스프링", 1, 10, true));
 
         assertThat(page.totalElements()).isEqualTo(1);
         assertThat(page.content().get(0).id()).isEqualTo(matching.id());

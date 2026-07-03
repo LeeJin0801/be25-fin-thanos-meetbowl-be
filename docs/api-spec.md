@@ -417,6 +417,7 @@ AI 서버는 RabbitMQ `meeting.ended`를 받은 뒤 시스템 전용
 - `minutes.generated`는 `eventId` inbox로 멱등 처리하며 `DRAFT`만 재생성 결과로 교체할 수 있다.
 
 `GET /minutes`는 `keyword` query parameter로 `summary`, `content`를 검색할 수 있다.
+개인 워크스페이스의 보관된 회의록처럼 즐겨찾기한 회의록만 필요한 경우 `favoriteOnly=true`를 함께 전달한다.
 목록 응답에는 사용자별 즐겨찾기 여부를 나타내는 `favorite` 필드가 포함된다.
 목록 항목은 `minutesId`, `meetingId`, `reviewerUserId`, `status`, `summary`, `approvedAt`, `favorite`와
 화면 표시용 회의 메타데이터 `meetingTitle`, `meetingStartedAt`, `meetingEndedAt`, `attendeeCount`,
@@ -438,8 +439,8 @@ DELETION_SCHEDULED
 검토자 승인 전 자동 공유와 수동 공유는 금지한다.
 
 `POST /meetings/{meetingId}/minutes/approve` 성공 시 `meetbowl-be`는 승인된 회의록 본문을 담은 RabbitMQ
-`document.index.requested` 이벤트를 발행한다. 회의·참석자 테이블이 구현되기 전에는 임시 제목 `회의록`을 사용하고,
-`accessScope.userIds`에는 지정 검토자만 포함해 권한 없는 AI 검색 노출을 방지한다.
+`document.index.requested` 이벤트를 발행한다. 색인 제목에는 회의 제목을 포함하고, 색인 본문 앞에는 회의 제목·시작/종료 시각·검토자·승인 시각을
+검색 가능한 평문 메타데이터로 붙인다. `accessScope.userIds`에는 회의 참석자와 지정 검토자를 포함해 권한 없는 AI 검색 노출을 방지한다.
 문서 타입 분리를 위해 회의록 이벤트에는 `metadata.meetingId`, `metadata.approvedAt`를 함께 담는다.
 승인이 완료되면 회의 참여자에게 `MINUTES_SHARE` 내부 메일을 자동 발송한다. 메일 발신자는 승인자이며,
 메일 도메인의 자기 자신 발송 금지 규칙 때문에 승인자는 자동 수신자에서 제외한다.

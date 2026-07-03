@@ -22,8 +22,7 @@ public record PasswordResetRequest(
     public PasswordResetRequest {
         if (id == null || userId == null || status == null || requestedAt == null) {
             throw new BusinessException(
-                    ErrorCode.COMMON_INVALID_REQUEST,
-                    "비밀번호 초기화 요청 필수 값이 누락되었습니다.");
+                    ErrorCode.COMMON_INVALID_REQUEST, "비밀번호 초기화 요청 필수 값이 누락되었습니다.");
         }
         validateText(requesterName, "요청자 이름은 필수입니다.");
         validateText(loginId, "로그인 ID는 필수입니다.");
@@ -31,7 +30,12 @@ public record PasswordResetRequest(
     }
 
     public static PasswordResetRequest create(
-            UUID id, UUID userId, String requesterName, String loginId, String email, Instant requestedAt) {
+            UUID id,
+            UUID userId,
+            String requesterName,
+            String loginId,
+            String email,
+            Instant requestedAt) {
         return new PasswordResetRequest(
                 id,
                 userId,
@@ -49,9 +53,7 @@ public record PasswordResetRequest(
     public PasswordResetRequest approve(UUID adminId, Instant processedAt) {
         ensurePending();
         if (adminId == null || processedAt == null) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_INVALID_REQUEST,
-                    "승인 처리 필수 값이 누락되었습니다.");
+            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "승인 처리 필수 값이 누락되었습니다.");
         }
         return new PasswordResetRequest(
                 id,
@@ -70,9 +72,7 @@ public record PasswordResetRequest(
     public PasswordResetRequest reject(UUID adminId, Instant processedAt) {
         ensurePending();
         if (adminId == null || processedAt == null) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_INVALID_REQUEST,
-                    "거절 처리 필수 값이 누락되었습니다.");
+            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "거절 처리 필수 값이 누락되었습니다.");
         }
         return new PasswordResetRequest(
                 id,
@@ -95,8 +95,7 @@ public record PasswordResetRequest(
     private void ensurePending() {
         if (!isPending()) {
             throw new BusinessException(
-                    ErrorCode.PASSWORD_RESET_REQUEST_ALREADY_PROCESSED,
-                    "이미 처리된 비밀번호 초기화 요청입니다.");
+                    ErrorCode.PASSWORD_RESET_REQUEST_ALREADY_PROCESSED, "이미 처리된 비밀번호 초기화 요청입니다.");
         }
     }
 

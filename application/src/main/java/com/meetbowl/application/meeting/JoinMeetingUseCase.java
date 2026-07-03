@@ -193,8 +193,7 @@ public class JoinMeetingUseCase {
                         .map(MeetingAttendee::userId)
                         .anyMatch(authenticatedUserId::equals);
         if (!isAttendee) {
-            throw new BusinessException(
-                    ErrorCode.COMMON_FORBIDDEN, "초대된 참석자만 회의에 입장할 수 있습니다.");
+            throw new BusinessException(ErrorCode.COMMON_FORBIDDEN, "초대된 참석자만 회의에 입장할 수 있습니다.");
         }
     }
 

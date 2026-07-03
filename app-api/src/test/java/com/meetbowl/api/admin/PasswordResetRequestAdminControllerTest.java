@@ -52,14 +52,13 @@ class PasswordResetRequestAdminControllerTest {
 
     @Test
     void listSuccess() throws Exception {
-        given(adminPasswordResetRequestUseCase.list("PENDING")).willReturn(List.of(result("PENDING")));
+        given(adminPasswordResetRequestUseCase.list("PENDING"))
+                .willReturn(List.of(result("PENDING")));
 
         mockMvc.perform(
                         get("/api/v1/admin/password-reset-requests")
                                 .param("status", "PENDING")
-                                .requestAttr(
-                                        AuthenticatedUserAttributes.CURRENT_USER,
-                                        adminUser()))
+                                .requestAttr(AuthenticatedUserAttributes.CURRENT_USER, adminUser()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].requestId").value(REQUEST_ID.toString()))
                 .andExpect(jsonPath("$.data.items[0].loginId").value("user1"))
@@ -72,9 +71,7 @@ class PasswordResetRequestAdminControllerTest {
 
         mockMvc.perform(
                         get("/api/v1/admin/notifications/count")
-                                .requestAttr(
-                                        AuthenticatedUserAttributes.CURRENT_USER,
-                                        adminUser()))
+                                .requestAttr(AuthenticatedUserAttributes.CURRENT_USER, adminUser()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.pendingPasswordResetRequestCount").value(3));
     }
@@ -84,10 +81,10 @@ class PasswordResetRequestAdminControllerTest {
         given(adminPasswordResetRequestUseCase.approve(any())).willReturn(result("APPROVED"));
 
         mockMvc.perform(
-                        post("/api/v1/admin/password-reset-requests/{requestId}/approve", REQUEST_ID)
-                                .requestAttr(
-                                        AuthenticatedUserAttributes.CURRENT_USER,
-                                        adminUser()))
+                        post(
+                                        "/api/v1/admin/password-reset-requests/{requestId}/approve",
+                                        REQUEST_ID)
+                                .requestAttr(AuthenticatedUserAttributes.CURRENT_USER, adminUser()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("APPROVED"));
     }
@@ -99,7 +96,10 @@ class PasswordResetRequestAdminControllerTest {
                                 .requestAttr(
                                         AuthenticatedUserAttributes.CURRENT_USER,
                                         new AuthenticatedUser(
-                                                ADMIN_ID, ORG_ID, AuthenticatedUserRole.USER, "User")))
+                                                ADMIN_ID,
+                                                ORG_ID,
+                                                AuthenticatedUserRole.USER,
+                                                "User")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error.code").value("COMMON_FORBIDDEN"));
 

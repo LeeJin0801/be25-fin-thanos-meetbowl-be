@@ -78,9 +78,7 @@ class MeetingRoomStatusTest {
                 .findAll()
                 .forEach(room -> meetingRoomRepositoryPort.deleteById(room.id()));
         UUID siteId =
-                siteRepositoryPort
-                        .save(Site.of(null, UUID.randomUUID(), "판교 사옥", "성남시"))
-                        .id();
+                siteRepositoryPort.save(Site.of(null, UUID.randomUUID(), "판교 사옥", "성남시")).id();
         buildingId = buildingRepositoryPort.save(Building.of(null, siteId, "A동")).id();
     }
 
@@ -110,7 +108,18 @@ class MeetingRoomStatusTest {
         UUID roomId = givenRoom("예약된 회의실", true);
         createMeetingUseCase.execute(
                 new CreateMeetingCommand(
-                        "회의", FROM, TO, UUID.randomUUID(), ORGANIZATION_ID, roomId, null, null, null, null, null, null));
+                        "회의",
+                        FROM,
+                        TO,
+                        UUID.randomUUID(),
+                        ORGANIZATION_ID,
+                        roomId,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null));
 
         RoomStatusResult status = statusOf(roomId);
         assertThat(status.status()).isEqualTo(RoomAvailabilityStatus.RESERVED);

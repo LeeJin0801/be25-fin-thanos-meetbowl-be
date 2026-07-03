@@ -84,13 +84,7 @@ class RabbitDocumentIndexRequestedEventPublisherTest {
                         "자료.pdf",
                         null,
                         new DocumentIndexRequestedEvent.Metadata(
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                storageKey,
-                                "application/pdf"),
+                                null, null, null, null, null, storageKey, "application/pdf"),
                         List.of(ownerUserId),
                         List.of(),
                         List.of()));

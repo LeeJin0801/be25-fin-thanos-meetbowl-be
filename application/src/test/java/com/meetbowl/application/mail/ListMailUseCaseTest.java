@@ -173,7 +173,8 @@ class ListMailUseCaseTest {
         }
 
         @Override
-        public List<MailboxEntry> findTrashPageByOwnerUserId(UUID ownerUserId, int offset, int limit) {
+        public List<MailboxEntry> findTrashPageByOwnerUserId(
+                UUID ownerUserId, int offset, int limit) {
             return trashEntries;
         }
 

@@ -14,7 +14,9 @@ import com.meetbowl.domain.user.UserRole;
 import com.meetbowl.domain.user.UserStatus;
 import com.meetbowl.infrastructure.persistence.common.BaseEntity;
 
-/** ?ъ슜??怨꾩젙 ?뺣낫瑜???ν븯???뷀떚?곕떎. ?몄쬆/沅뚰븳(Role), ?곹깭, 議곗쭅 ?뚯냽(?뚯냽/遺???) 諛?吏곴툒(Position)??ID濡?李몄“?쒕떎. */
+/**
+ * ?ъ슜??怨꾩젙 ?뺣낫瑜???ν븯???뷀떚?곕떎. ?몄쬆/沅뚰븳(Role), ?곹깭, 議곗쭅 ?뚯냽(?뚯냽/遺???) 諛?吏곴툒(Position)??ID濡?李몄“?쒕떎.
+ */
 @Entity
 @Table(name = "users")
 public class UserEntity extends BaseEntity {

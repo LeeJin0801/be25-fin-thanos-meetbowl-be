@@ -1133,7 +1133,8 @@ class AdminOrganizationMasterDataUseCaseTest {
                     .anyMatch(
                             item ->
                                     java.util.Objects.equals(item.affiliateId(), affiliateId)
-                                            && java.util.Objects.equals(item.sortOrder(), sortOrder));
+                                            && java.util.Objects.equals(
+                                                    item.sortOrder(), sortOrder));
         }
 
         @Override

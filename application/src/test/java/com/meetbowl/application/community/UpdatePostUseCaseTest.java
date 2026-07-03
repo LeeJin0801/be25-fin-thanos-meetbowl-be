@@ -32,6 +32,7 @@ class UpdatePostUseCaseTest {
     @Mock private PostRepositoryPort postRepositoryPort;
     @Mock private PostLikeRepositoryPort postLikeRepositoryPort;
     @Mock private CommentRepositoryPort commentRepositoryPort;
+
     @BeforeEach
     void setUp() {
         updatePostUseCase =

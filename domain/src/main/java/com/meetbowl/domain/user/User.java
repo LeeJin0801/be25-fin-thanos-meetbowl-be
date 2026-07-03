@@ -127,7 +127,8 @@ public class User {
         validateRequired(name, "?ъ슜???대쫫? ?꾩닔?낅땲??");
         validateRequired(email, "?대찓?쇱? ?꾩닔?낅땲??");
         if (role == null || status == null) {
-            throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "?ъ슜??沅뚰븳怨??곹깭???꾩닔?낅땲??");
+            throw new BusinessException(
+                    ErrorCode.COMMON_INVALID_REQUEST, "?ъ슜??沅뚰븳怨??곹깭???꾩닔?낅땲??");
         }
         if (activeFrom != null && activeUntil != null && activeFrom.isAfter(activeUntil)) {
             throw new BusinessException(
@@ -210,7 +211,8 @@ public class User {
     public User completeInitialPasswordChange(String newPasswordHash) {
         validateRequired(newPasswordHash, "??鍮꾨?踰덊샇 ?댁떆???꾩닔?낅땲??");
         if (!initialPasswordChangeRequired) {
-            throw new BusinessException(ErrorCode.COMMON_CONFLICT, "珥덇린 鍮꾨?踰덊샇 蹂寃쎌씠 ?꾩슂???곹깭媛 ?꾨떃?덈떎.");
+            throw new BusinessException(
+                    ErrorCode.COMMON_CONFLICT, "珥덇린 鍮꾨?踰덊샇 蹂寃쎌씠 ?꾩슂???곹깭媛 ?꾨떃?덈떎.");
         }
 
         return new User(

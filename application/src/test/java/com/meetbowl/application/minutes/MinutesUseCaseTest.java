@@ -2,6 +2,7 @@ package com.meetbowl.application.minutes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -130,8 +131,26 @@ class MinutesUseCaseTest {
         assertEquals(
                 fixture.organizationId, fixture.eventPublisher.publishedEvent.organizationId());
         assertEquals(fixture.reviewerUserId, fixture.eventPublisher.publishedEvent.ownerUserId());
-        assertEquals("회의록", fixture.eventPublisher.publishedEvent.title());
-        assertEquals("회의록 본문", fixture.eventPublisher.publishedEvent.content());
+        assertEquals("회의록 - 주간 회의", fixture.eventPublisher.publishedEvent.title());
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("회의 제목: 주간 회의"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("회의 시작: 2099-01-01T00:00:00Z"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("회의 종료: 2099-01-01T01:00:00Z"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("검토자: 검토자"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("검토자 부서: 프로덕트팀"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("승인 시각: 2099-01-01T01:00:00Z"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().endsWith("회의록 본문"));
         assertEquals(
                 fixture.meetingId, fixture.eventPublisher.publishedEvent.metadata().meetingId());
         assertEquals(fixture.now, fixture.eventPublisher.publishedEvent.metadata().approvedAt());
@@ -146,6 +165,21 @@ class MinutesUseCaseTest {
         assertEquals(
                 List.of(fixture.hostUserId, fixture.participantUserId),
                 mailCaptor.getValue().recipientUserIds());
+        assertEquals("[회의록 공유] 주간 회의", mailCaptor.getValue().subject());
+        assertEquals(
+                """
+                안녕하세요.
+
+                주간 회의 회의록을 공유드립니다.
+
+                [회의 요약]
+                회의 요약
+
+                [회의록 본문]
+                회의록 본문
+                """
+                        .trim(),
+                mailCaptor.getValue().body());
         assertEquals("MINUTES_SHARE", mailCaptor.getValue().bodyType());
         assertEquals("MEETING_MINUTES", mailCaptor.getValue().relatedResourceType());
         assertEquals(result.minutesId(), mailCaptor.getValue().relatedResourceId());
@@ -218,10 +252,7 @@ class MinutesUseCaseTest {
 
         MinutesResult result =
                 useCase.get(
-                        fixture.meetingId,
-                        fixture.reviewerUserId,
-                        fixture.organizationId,
-                        false);
+                        fixture.meetingId, fixture.reviewerUserId, fixture.organizationId, false);
 
         assertEquals("DRAFT", result.status());
         assertEquals("회의 요약", result.summary());
@@ -251,8 +282,30 @@ class MinutesUseCaseTest {
     }
 
     @Test
-    void adminCanGetMinutesWithoutParticipation() {
+    void nonReviewerParticipantCannotGetDraftMinutesBeforeApproval() {
         Fixture fixture = new Fixture();
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        BusinessException exception =
+                assertThrows(
+                        BusinessException.class,
+                        () ->
+                                useCase.get(
+                                        fixture.meetingId,
+                                        fixture.participantUserId,
+                                        fixture.organizationId,
+                                        false));
+
+        assertEquals(ErrorCode.COMMON_FORBIDDEN, exception.errorCode());
+    }
+
+    @Test
+    void participantCanGetApprovedMinutes() {
+        Fixture fixture = new Fixture();
+        fixture.repository.minutes =
+                fixture.repository.minutes.approve(fixture.reviewerUserId, fixture.now);
         GetMinutesUseCase useCase =
                 new GetMinutesUseCase(
                         fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
@@ -260,9 +313,22 @@ class MinutesUseCaseTest {
         MinutesResult result =
                 useCase.get(
                         fixture.meetingId,
-                        UUID.randomUUID(),
+                        fixture.participantUserId,
                         fixture.organizationId,
-                        true);
+                        false);
+
+        assertEquals("APPROVED", result.status());
+    }
+
+    @Test
+    void adminCanGetMinutesWithoutParticipation() {
+        Fixture fixture = new Fixture();
+        GetMinutesUseCase useCase =
+                new GetMinutesUseCase(
+                        fixture.repository, fixture.attendeeRepository, fixture.metadataAssembler);
+
+        MinutesResult result =
+                useCase.get(fixture.meetingId, UUID.randomUUID(), fixture.organizationId, true);
 
         assertEquals("DRAFT", result.status());
     }
@@ -458,7 +524,8 @@ class MinutesUseCaseTest {
 
         @Override
         public List<MeetingAttendee> findByMeetingIds(java.util.Collection<UUID> meetingIds) {
-            return meetingIds.stream().flatMap(meetingId -> findByMeetingId(meetingId).stream())
+            return meetingIds.stream()
+                    .flatMap(meetingId -> findByMeetingId(meetingId).stream())
                     .toList();
         }
 
