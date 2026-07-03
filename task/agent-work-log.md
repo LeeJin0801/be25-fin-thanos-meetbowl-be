@@ -1175,3 +1175,388 @@
 - Verification:
   Reviewed `be25-fin-thanos-meetbowl-infra/docker-compose.yml`, `be25-fin-thanos-meetbowl-infra/.env`, and `app-api/src/main/resources/application-local.properties`.
   Did not rerun Spring Boot in this step.
+
+2026-06-30 admin organization members Excel download controller test alignment
+
+- Purpose: fix CI `./gradlew test --no-daemon` compilation failure after `AdminOrganizationMembersExcelUseCase.export` changed to require the current admin affiliate/organization id.
+- Changed files:
+  `app-api/src/test/java/com/meetbowl/api/admin/AdminOrganizationMembersExcelControllerTest.java`,
+  and this log.
+- Behavior:
+  Updated the download controller test mock from the removed no-argument `export()` contract to `export(ORGANIZATION_ID)`.
+  Added verification that the controller passes the authenticated admin's organization id to the UseCase, matching the existing production controller behavior.
+- Excluded scope:
+  Did not change production code or API behavior.
+- Verification:
+  Passed targeted controller/dashboard/mail/infrastructure tests.
+  Passed full `./gradlew test --no-daemon`.
+
+2026-06-30 infrastructure meeting test context external invitee dependency alignment
+
+- Purpose: unblock full `./gradlew test --no-daemon` after meeting UseCases gained external invitee synchronization and invitation-mail dependencies that the infrastructure meeting slice tests did not register.
+- Changed files:
+  `infrastructure/src/test/java/com/meetbowl/infrastructure/persistence/meeting/MeetingLifecycleTest.java`,
+  `infrastructure/src/test/java/com/meetbowl/infrastructure/persistence/meeting/MeetingReservationConcurrencyTest.java`,
+  `infrastructure/src/test/java/com/meetbowl/infrastructure/persistence/meetingroom/MeetingRoomReservationsTest.java`,
+  `infrastructure/src/test/java/com/meetbowl/infrastructure/persistence/meetingroom/MeetingRoomStatusTest.java`,
+  and this log.
+- Behavior:
+  Added the real external invitee repository adapter and sync service to the meeting persistence test contexts.
+  Added a mocked `SendMeetingExternalInvitationMailUseCase` because these tests verify meeting and meeting-room persistence behavior, not mail dispatch side effects.
+  Added a UTC `Clock` bean because these slice tests do not load the app-api runtime bean configuration.
+- Excluded scope:
+  Did not change production code or external invitation mail behavior.
+- Verification:
+  Passed targeted infrastructure meeting tests.
+  Passed full `./gradlew test --no-daemon`.
+
+2026-06-30 domain mail test external recipient contract alignment
+
+- Purpose: unblock full `./gradlew test --no-daemon` after current `Mail` factory methods require the external recipient list separately from internal recipient user ids.
+- Changed files:
+  `domain/src/test/java/com/meetbowl/domain/mail/MailTest.java`,
+  and this log.
+- Behavior:
+  Updated domain mail tests that do not use external mail recipients to pass `List.of()` for the new `externalRecipients` argument.
+  Preserved the existing test scenarios for recipient duplication, body length validation, restore state validation, attachment ownership, and delivery lifecycle.
+- Excluded scope:
+  Did not change domain production code or mail behavior.
+- Verification:
+  Passed targeted domain mail test.
+  Passed full `./gradlew test --no-daemon`.
+
+2026-06-30 admin dashboard time-slot usage test expectation alignment
+
+- Purpose: unblock full `./gradlew test --no-daemon` after the Excel controller compile fix exposed a stale dashboard summary assertion.
+- Changed files:
+  `application/src/test/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCaseTest.java`,
+  and this log.
+- Behavior:
+  Aligned `timeSlotUsage` assertions with the existing `AdminDashboardSummaryUseCase` contract where this series counts meetings by reservation start time.
+  Kept `timeSlotOccupancyUsage` assertions as the overlapping-slot occupancy series.
+- Excluded scope:
+  Did not change dashboard production logic or API response shape.
+- Verification:
+  Passed targeted admin dashboard summary test.
+  Passed full `./gradlew test --no-daemon`.
+
+2026-06-28 admin user update affiliate fallback and attendee chip shape polish
+
+- Purpose:
+  Prevent admin user update from failing when the request omits `affiliateId`, and make attendee chips visually match the external invite chips more closely.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/AdminUserManagementUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminUserManagementUseCaseTest.java`,
+  `../meetbowl-fe/src/components/rooms/UserSearchPicker.vue`,
+  and this log.
+- Behavior:
+  Admin user update now falls back to the target user's current affiliate when `affiliateId` is absent instead of attempting to save a null affiliate.
+  Update validation now checks managed-account/access-scope rules before organization reference validation so SYSTEM-account protection and affiliate scope errors are preserved.
+  Attendee chips now use the same pill-like radius, inline metadata flow, and padding feel as the external invite chips while still showing `이름 · 부서 · 직급`.
+- Verification:
+  Passed `npm run build` in `meetbowl-fe`.
+ Passed `GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:test --tests com.meetbowl.application.admin.AdminUserManagementUseCaseTest --no-daemon --console=plain`.
+
+2026-06-28 admin organization members excel scoped by affiliate
+
+- Purpose:
+  Make the organization/member Excel export and import operate as a single-affiliate file instead of a cross-affiliate workbook.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelApplyService.java`,
+  `application/src/main/java/com/meetbowl/application/admin/excel/OrganizationMembersExcelWorkbookMapper.java`,
+  `app-api/src/main/java/com/meetbowl/api/admin/AdminOrganizationMembersExcelController.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCaseTest.java`,
+  and this log.
+- Behavior:
+  Excel download now filters departments, teams, positions, and users to the current admin affiliate only, and the downloaded filename is suffixed with the affiliate code.
+  The workbook template no longer asks for `affiliateName` in department/team/position/member rows; the affiliate sheet was removed and scope now comes from the logged-in admin's affiliate.
+  Import validation now rejects workbooks that try to mix multiple affiliates and resolves all downstream organization references inside the file's single affiliate scope.
+- Verification:
+  Passed `GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:test --tests com.meetbowl.application.admin.AdminOrganizationMembersExcelUseCaseTest --no-daemon --console=plain`.
+  Passed `GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :app-api:compileJava --no-daemon --console=plain`.
+
+2026-06-28 admin organization members excel remove affiliate input from workbook
+
+- Purpose:
+  Remove affiliate entry columns and the affiliate sheet from the organization/member Excel template so the workbook is always scoped by the logged-in admin's affiliate.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/excel/OrganizationMembersExcelRows.java`,
+  `application/src/main/java/com/meetbowl/application/admin/excel/OrganizationMembersExcelWorkbookMapper.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelApplyService.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCaseTest.java`,
+  and this log.
+- Behavior:
+  The workbook now contains only `부서`, `팀`, `직급`, and `회원` sheets.
+  Department/team/position/member rows no longer expose `affiliateName` or any affiliate input column.
+  Import continues to resolve scope from the admin's affiliate ID passed in from the API layer.
+- Verification:
+  Pending: `:application:test --tests com.meetbowl.application.admin.AdminOrganizationMembersExcelUseCaseTest`
+  Pending: `:app-api:compileJava`
+
+2026-06-28 admin organization members excel simplify workbook to user-only names
+
+- Purpose:
+  Remove manager/admin handling from the Excel template, and drop code entry columns so admins only edit names and status values.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/excel/OrganizationMembersExcelRows.java`,
+  `application/src/main/java/com/meetbowl/application/admin/excel/OrganizationMembersExcelWorkbookMapper.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelApplyService.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminOrganizationMembersExcelUseCaseTest.java`,
+  and this log.
+- Behavior:
+  The workbook now exports only `USER` accounts.
+  Department/team/position sheets no longer expose code input columns.
+  The user sheet no longer exposes a role column; imported members are forced to `USER`, and admin accounts are rejected if someone tries to hand-edit them into the file.
+  Header cells now use colored fills so required fields and read-only IDs are visually distinct.
+- Verification:
+ Passed `GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :application:test --tests com.meetbowl.application.admin.AdminOrganizationMembersExcelUseCaseTest --no-daemon --console=plain`
+  Passed `GRADLE_USER_HOME=/Users/leetrue801/Project/Meetbowl/.gradle-local bash ./gradlew :app-api:compileJava --no-daemon --console=plain`
+
+2026-06-29 local minutes sample seed for frontend verification
+
+- Purpose:
+  Prepare a local-only sample meeting and minutes payload so the minutes frontend can be checked without manual API calls.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/minutes/InitializeLocalMinutesUseCase.java`,
+  `app-api/src/main/java/com/meetbowl/api/config/LocalDataInitializer.java`,
+  and this log.
+- Behavior:
+  When the `local` profile boots, the app now creates a sample ended meeting with attendees and a draft minutes document if they do not already exist.
+  The sample content includes markdown headings and bullet lists so the minutes detail UI can be validated with realistic text.
+- Verification:
+ Pending: compile/run check for the new local initializer and sample minutes seed.
+
+2026-06-29 local/dev minutes sample seed expanded for user1 visibility
+
+- Purpose:
+  Make the sample minutes data available in both `local` and `dev` profiles so `user1` can see a minute item immediately in the frontend.
+- Changed files:
+  `app-api/src/main/java/com/meetbowl/api/config/LocalDataInitializer.java`,
+  and this log.
+- Behavior:
+  The sample account/minutes bootstrap now runs under `local | dev` instead of local only.
+  This keeps the frontend verification path usable even when the backend is launched with the dev profile.
+- Verification:
+  Pending: compile/run check after profile change.
+
+2026-06-30 admin dashboard timeslot summary contract split for reservation starts vs occupancy
+
+- Purpose:
+  Fix the admin dashboard comparison graph so the backend returns separate time-series for reservation start counts and room occupancy counts instead of overloading one field with overlap-based counts.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminDashboardSummaryResult.java`,
+  `app-api/src/main/java/com/meetbowl/api/admin/dto/AdminDashboardSummaryResponse.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCaseTest.java`,
+  `app-api/src/test/java/com/meetbowl/api/admin/AdminDashboardSummaryControllerTest.java`,
+  `docs/api-spec.md`,
+  and this log.
+- Behavior:
+  `meetingRoomSummary.timeSlotUsage` now means the number of meetings that start within each KST hourly slot.
+  `meetingRoomSummary.timeSlotOccupancyUsage` was added and now means the number of meetings overlapping each KST hourly slot.
+  The admin dashboard frontend can now bind the blue "예약 시작 빈도" line and orange "상세 점유 현황" line to genuinely different datasets.
+- Verification:
+  Pending: `:application:test` for `AdminDashboardSummaryUseCaseTest`
+  Pending: `:app-api:test` for `AdminDashboardSummaryControllerTest`
+
+2026-06-30 remove local sample minutes seed
+
+- Purpose:
+  Drop the temporary local/dev sample minutes bootstrap because it is no longer needed for frontend verification and should not stay wired into backend startup.
+- Changed files:
+  `app-api/src/main/java/com/meetbowl/api/config/LocalDataInitializer.java`,
+  `application/src/main/java/com/meetbowl/application/minutes/InitializeLocalMinutesUseCase.java`,
+  and this log.
+- Behavior:
+  Backend startup now seeds only the local Swagger test accounts again.
+  No sample meeting/minutes data is created automatically in `local` or `dev`.
+- Verification:
+  Pending: compile check after removing the sample seed wiring.
+
+2026-06-30 admin dashboard weekday reservation usage contract added
+
+- Purpose:
+  Fix the admin dashboard weekday bar chart so the backend returns real per-weekday reservation counts instead of leaving the frontend with an empty fallback dataset.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/admin/AdminDashboardSummaryResult.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCaseTest.java`,
+  `app-api/src/main/java/com/meetbowl/api/admin/dto/AdminDashboardSummaryResponse.java`,
+  `app-api/src/test/java/com/meetbowl/api/admin/AdminDashboardSummaryControllerTest.java`,
+  `docs/api-spec.md`,
+  and this log.
+- Behavior:
+  The admin dashboard summary API now includes `meetingRoomSummary.weekdayReservationUsage` with Monday-through-Sunday labels and reservation counts for the current KST week.
+  The frontend weekday bar chart can now render real API data from the same dashboard summary payload as the other charts.
+- Verification:
+  Pending: targeted admin dashboard application/API tests and compile checks.
+
+2026-06-30 admin dashboard current room distribution includes reserved overlaps
+
+- Purpose:
+  Align the admin dashboard room distribution with user expectations by counting rooms that are currently time-overlapping with a reservation even if the meeting has not been explicitly started yet.
+- Changed files:
+  `application/src/main/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/admin/AdminDashboardSummaryUseCaseTest.java`,
+  `docs/api-spec.md`,
+  and this log.
+- Behavior:
+  `meetingRoomSummary.inUseMeetingRoomCount` and `meetingRoomSummary.siteBuildingUsage` now include both `IN_USE` and `RESERVED` room statuses at the current moment.
+  The dashboard's current room distribution now reflects rooms blocked by meetings in the current time window even when the meeting status is still `SCHEDULED`.
+- Verification:
+  Passed `./gradlew :app-api:compileJava`.
+
+2026-07-01 meetbowl-be blue/green SSM git safe directory fix
+
+- Purpose: fix BE blue/green API deployment failing in GitHub Actions when SSM runs `git fetch` as root against an infra checkout owned by `ubuntu`.
+- Changed files:
+  `.github/workflows/backend-deploy.yml`,
+  and this log.
+- Behavior:
+  Added `git -c safe.directory=${API_DEPLOY_PATH}` to the remote `git fetch`, `git pull`, and `git rev-parse` commands in the API ASG SSM deploy step.
+  This keeps the existing root-run SSM command flow but allows Git to trust the deployment checkout path without requiring a `$HOME` value for global Git config.
+- Excluded scope:
+  Did not change the SSM execution user or the blue/green listener switching logic.
+- Verification:
+  Passed workflow YAML parse validation with Ruby YAML loader.
+
+2026-07-01 meetbowl-be mail notification creation
+
+- Purpose: fix mail-related notifications not appearing after refresh because mail send flows created mailbox entries but did not create notification rows.
+- Changed files:
+  `domain/src/main/java/com/meetbowl/domain/notification/NotificationType.java`,
+  `domain/src/main/java/com/meetbowl/domain/notification/NotificationResourceType.java`,
+  `application/src/main/java/com/meetbowl/application/mail/MailNotificationService.java`,
+  `application/src/main/java/com/meetbowl/application/mail/SendMailUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/mail/DispatchInternalMailUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/mail/SendAnnouncementUseCase.java`,
+  `application/src/test/java/com/meetbowl/application/mail/MailNotificationServiceTest.java`,
+  related mail use case tests,
+  and this log.
+- Behavior:
+  Added `MAIL_RECEIVED` and `MAIL_SHARED` notification types and `MAIL` notification resource type.
+  General, announcement, and internal mail send flows now create recipient notifications after mail and mailbox entries are saved.
+  Minutes-share mail is classified as `MAIL_SHARED`; other mail is classified as `MAIL_RECEIVED`.
+- Excluded scope:
+  Did not change SSE distribution behavior across multiple API instances; this change only ensures notification rows are created so refresh/list lookup works.
+- Verification:
+  Passed `./gradlew :application:test --tests 'com.meetbowl.application.mail.*' --no-daemon`.
+  Passed `./gradlew :app-api:compileJava :application:test --tests 'com.meetbowl.application.mail.*' --no-daemon`.
+
+2026-07-01 meetbowl-be blue/green target group health diagnostics
+
+- Purpose: make failed blue/green deployments diagnosable when the inactive target group does not become healthy before the ALB listener switch.
+- Changed files:
+  `.github/workflows/backend-deploy.yml`,
+  and this log.
+- Behavior:
+  The verify step now prints target group health check settings and target health details before and after the `target-in-service` waiter.
+  If the waiter still fails, the workflow preserves the failure but includes target ID, port, state, reason, and description in the Actions log.
+- Excluded scope:
+  Did not change target group health check thresholds or switch behavior.
+- Verification:
+  Passed workflow YAML parse validation with Ruby YAML loader.
+  Pending: targeted admin dashboard application test and compile checks.
+
+2026-07-01 meetbowl-be minutes read access restriction
+
+- Purpose: prevent users from seeing minutes for meetings they did not participate in.
+- Changed files:
+  `app-api/src/main/java/com/meetbowl/api/minutes/MinutesController.java`,
+  `application/src/main/java/com/meetbowl/application/minutes/GetMinutesUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/minutes/GetMinutesListUseCase.java`,
+  `domain/src/main/java/com/meetbowl/domain/minutes/MinutesRepositoryPort.java`,
+  `infrastructure/src/main/java/com/meetbowl/infrastructure/persistence/minutes/JpaMinutesRepositoryAdapter.java`,
+  `infrastructure/src/main/java/com/meetbowl/infrastructure/persistence/minutes/SpringDataMinutesRepository.java`,
+  related tests, and this log.
+- Behavior:
+  `GET /api/v1/minutes` now queries only minutes whose meeting id is attached to the current user through `meeting_attendee`.
+  `GET /api/v1/meetings/{meetingId}/minutes` now rejects non-admin users who are not meeting attendees.
+  Admin detail access remains allowed, matching the existing API contract.
+- Excluded scope:
+  Did not change minutes revision, approval, sharing, or favorite mutation authorization.
+- Verification:
+  Passed `./gradlew :application:test --tests 'com.meetbowl.application.minutes.*' :app-api:test --tests 'com.meetbowl.api.minutes.*' :infrastructure:compileJava --no-daemon`.
+  Passed `./gradlew :app-api:test --no-daemon`.
+  Passed `./gradlew test --no-daemon`.
+
+2026-07-01 meetbowl-be weighted blue/green listener switch
+
+- Purpose: keep both API blue and green target groups attached to the ALB listener so the inactive target group remains health-checkable and does not fall back to `unused` after a deployment.
+- Changed files:
+  `.github/workflows/backend-deploy.yml`,
+  and this log.
+- Behavior:
+  The blue/green resolver now reads the active target group from the listener's weighted forward config by selecting the target group with `Weight == 100`, while retaining compatibility with the previous single-target listener shape.
+  The listener switch step now writes both target groups back to the listener and changes only weights: target color gets `100`, inactive color gets `0`.
+- Excluded scope:
+  Did not change ASG, target group, or listener resources directly in AWS.
+- Verification:
+  Passed workflow YAML parse validation with Ruby YAML loader.
+
+2026-07-01 meetbowl-be weighted listener active target detection fix
+
+- Purpose: fix blue/green deploy target resolution failing when a weighted listener does not use exactly `Weight == 100` for the active target group.
+- Changed files:
+  `.github/workflows/backend-deploy.yml`,
+  and this log.
+- Behavior:
+  Active target detection now selects the target group with the maximum listener weight using `max_by(@, &Weight)` instead of requiring weight `100`.
+  If neither resolved target group matches configured blue/green secrets, the workflow prints the listener default actions JSON for diagnosis before failing.
+- Excluded scope:
+  Did not change listener switch weights; successful switches still write active `100` and inactive `0`.
+- Verification:
+  Passed workflow YAML parse validation with Ruby YAML loader.
+
+2026-07-01 meetbowl-be multi-listener blue/green switch
+
+- Purpose: switch both API ALB listeners, such as HTTP 80 and HTTPS 443, during blue/green deployments when both listeners forward to API target groups.
+- Changed files:
+  `.github/workflows/backend-deploy.yml`,
+  and this log.
+- Behavior:
+  The listener switch step now keeps `MEETBOWL_API_LISTENER_ARN` as the primary listener and optionally appends whitespace-separated `MEETBOWL_API_ADDITIONAL_LISTENER_ARNS`.
+  It applies the same weighted blue/green default action to every configured listener ARN.
+- Excluded scope:
+  Did not change active target detection; it still uses the primary listener as the source of truth.
+  HTTP listeners that only redirect to HTTPS should not be added to the additional listener secret.
+- Verification:
+  Passed workflow YAML parse validation with Ruby YAML loader.
+
+2026-07-01 meetbowl-be mail notification enum migration
+
+- Purpose: fix mail send failing with `Data truncated for column 'resource_type'` when inserting mail notification rows into MariaDB.
+- Changed files:
+  `app-api/src/main/resources/db/migration/V12__add_mail_notification_types.sql`,
+  and this log.
+- Behavior:
+  Added a Flyway migration that expands `notification.resource_type` to include `MAIL`.
+  The same migration expands `notification.type` to include `MAIL_RECEIVED` and `MAIL_SHARED`, preventing the next enum truncation failure after `resource_type` is fixed.
+- Excluded scope:
+  Did not modify the already-applied `V1__baseline.sql`; existing environments are updated through V12.
+- Verification:
+  Passed `./gradlew :app-api:processResources :app-api:compileJava :application:test --tests 'com.meetbowl.application.mail.*' --no-daemon`.
+
+2026-07-01 meetbowl-be shared workspace read access and chatbot scope fix
+
+- Purpose: fix two production authorization issues: organization-visible shared workspace files were unreadable by non-members, and chatbot shared-workspace scope ignored organization-visible workspaces.
+- Changed files:
+  `app-api/src/main/java/com/meetbowl/api/sharedworkspace/SharedWorkspaceFileController.java`,
+  `application/src/main/java/com/meetbowl/application/sharedworkspace/GetSharedWorkspaceFilesUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/sharedworkspace/GetSharedWorkspaceFileUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/sharedworkspace/DownloadSharedWorkspaceFileUseCase.java`,
+  `application/src/main/java/com/meetbowl/application/sharedworkspace/GetSharedWorkspaceFileVersionsUseCase.java`,
+  `infrastructure/src/main/java/com/meetbowl/infrastructure/chatbot/DefaultChatSharedWorkspaceAccessAdapter.java`,
+  related tests, and this log.
+- Behavior:
+  Shared file list/detail/download/preview/version-list reads now use `requireReadable`, so active members and same-organization users can read `ORGANIZATION` visibility workspaces.
+  Shared file mutations still require active membership.
+  Chatbot shared workspace scope now includes both active memberships and same-organization organization-visible workspaces.
+- Excluded scope:
+  Did not change multi-file upload behavior, Nginx upload limits, or write permissions for shared workspace files.
+- Verification:
+  Passed `./gradlew :application:test --tests 'com.meetbowl.application.sharedworkspace.SharedWorkspaceReadUseCaseTest'`.
+  Passed `./gradlew :infrastructure:test --tests 'com.meetbowl.infrastructure.chatbot.DefaultChatSharedWorkspaceAccessAdapterTest'`.

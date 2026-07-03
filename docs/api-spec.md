@@ -158,7 +158,7 @@ X-Internal-Token: {internalToken}
 - 초기 비밀번호 변경이 필요한 사용자는 `initialPasswordChangeRequired: true`인 제한 Access Token만 발급받으며
   Refresh Token은 발급받지 않는다.
 - 관리자 비밀번호 초기화 응답에는 초기 비밀번호 원문 `1234`가 1회 포함되며, 이후에는 저장되지 않는다.
-- 서비스 초기 관리자는 배포·초기화 과정에서 1개만 제공하며, `prod` 배포 시 함께 생성한다. 관리자 회원 관리 API로 추가 생성하거나 변경하지 않는다.
+- 서비스 기본 관리자 계정은 seed 초기화 과정에서 `admin` 한 개를 제공하며, `한화 시스템` 계열사에 소속된다. `prod` 배포 시 함께 생성한다. 관리자 회원 관리 API로 추가 생성하거나 변경하지 않는다.
 - 관리자 회원 관리 API가 생성하는 계정은 항상 `USER`이며, 기존 `ADMIN`·`SYSTEM` 계정은 수정, 상태 변경, 비밀번호 초기화 대상에서 제외한다.
 - 제한 Access Token은 `/auth/password/change-initial`에만 사용할 수 있다.
 - 초기 비밀번호 변경 완료 시 제한 Access Token을 폐기하고 정상 Access/Refresh Token을 발급한다.
@@ -187,7 +187,10 @@ X-Internal-Token: {internalToken}
 
 - 관리자 회원 계정 생성 시 초기 비밀번호는 항상 `1234`이며, DB에는 PasswordEncoder로 암호화된 해시만 저장한다.
 - 관리자 회원 계정 생성 및 관리자 비밀번호 초기화 대상 사용자는 `initialPasswordChangeRequired: true`로 저장한다.
+- 관리자 회원 계정 생성 시 `affiliateId`는 요청으로 받지 않으며, 현재 로그인한 관리자의 계열사(`organizationId`)를 자동 상속한다.
+- 회원 생성 요청의 `departmentId`, `teamId`, `positionId`는 상속된 계열사 체계와 일치해야 하며, 다른 계열사의 부서/팀/직급을 지정하면 거절한다.
 - 로컬 seed 계정 `admin`, `user1`, `user2`는 모두 `1234`를 사용하지만 `initialPasswordChangeRequired`를 강제로 `true`로 만들지 않는다.
+- seed 계정은 모두 `한화 시스템` 계열사에 소속된다.
 - 운영 `prod` 배포에서도 같은 seed 계정 구성을 재사용한다.
 
 ### 조직 기준 정보
@@ -201,6 +204,8 @@ X-Internal-Token: {internalToken}
 | POST | `/organizations/positions` | 직급 등록 | Admin |
 | PATCH | `/organizations/positions/{positionId}` | 직급 수정 | Admin |
 | DELETE | `/organizations/positions/{positionId}` | 직급 삭제 | Admin |
+
+- 직급은 계열사 소속 기준정보다. 직급 등록/수정 요청에는 `affiliateId`가 포함되어야 하며, 같은 직급명과 정렬 순서는 같은 계열사 안에서만 중복을 막는다.
 
 ---
 
@@ -708,7 +713,16 @@ DELETION_SCHEDULED
 
 관리자 작업 로그는 작업 일시, 작업 내용, 결과, 접속 IP 주소를 포함한다.
 
-### 14.1 메일 보관 정책 자동 적용
+### 14.1 관리자 대시보드 회의실 시간대 요약 기준
+
+- `meetingRoomSummary.timeSlotUsage`는 KST 기준 오늘 24개 시간 슬롯 각각에 대해 "해당 시간에 시작한 예약 건수"를 반환한다.
+- `meetingRoomSummary.timeSlotOccupancyUsage`는 KST 기준 오늘 24개 시간 슬롯 각각에 대해 "해당 시간 슬롯과 겹치는 점유 회의실 수"를 반환한다.
+- `meetingRoomSummary.weekdayReservationUsage`는 KST 기준 이번 주(월~일)에 "해당 요일에 시작한 예약 건수"를 요일별로 반환한다.
+- `meetingRoomSummary.inUseMeetingRoomCount`와 `meetingRoomSummary.siteBuildingUsage`는 현재 시각 기준 `IN_PROGRESS`뿐 아니라 `RESERVED`까지 포함한 "현재 시간대 점유 회의실" 기준으로 집계한다.
+- 프론트엔드는 두 시계열을 각각 `예약 시작 빈도`, `상세 점유 현황` 비교 그래프로 사용한다.
+- 프론트엔드는 `weekdayReservationUsage`를 `요일별 예약 분포` 막대 그래프로 사용한다.
+
+### 14.2 메일 보관 정책 자동 적용
 
 - `autoDeleteEnabled=false`이면 보관 기간 정책은 저장만 되고 메일함 상태를 변경하지 않는다.
 - `autoDeleteEnabled=true`이면 서버 스케줄러가 KST 기준 주기적으로 정책을 적용한다.

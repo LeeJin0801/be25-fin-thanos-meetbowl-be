@@ -1,6 +1,7 @@
 package com.meetbowl.application.admin;
 
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -26,6 +27,9 @@ public class AdminDashboardSummaryUseCase {
 
     private static final int RECENT_AUDIT_LOG_LIMIT = 5;
     private static final int HOURS_PER_DAY = 24;
+    private static final ZoneId KST = ZoneId.of("Asia/Seoul");
+    private static final List<String> WEEKDAY_LABELS =
+            List.of("월", "화", "수", "목", "금", "토", "일");
 
     private final AdminAuditLogQueryUseCase adminAuditLogQueryUseCase;
     private final MailRetentionPolicyUseCase mailRetentionPolicyUseCase;
@@ -53,6 +57,8 @@ public class AdminDashboardSummaryUseCase {
         Instant currentWindowEnd = now.plusSeconds(1);
         Instant todayStart = todayStart(now);
         Instant tomorrowStart = todayStart.plusSeconds(24L * 60L * 60L);
+        Instant weekStart = weekStart(now);
+        Instant nextWeekStart = weekStart.plusSeconds(7L * 24L * 60L * 60L);
 
         List<RoomStatusResult> roomStatuses =
                 getMeetingRoomStatusUseCase.execute(
@@ -60,6 +66,9 @@ public class AdminDashboardSummaryUseCase {
         List<Meeting> todayMeetings =
                 meetingRepositoryPort.findNonCancelledRoomMeetingsOverlapping(
                         todayStart, tomorrowStart);
+        List<Meeting> weekMeetings =
+                meetingRepositoryPort.findNonCancelledRoomMeetingsOverlapping(
+                        weekStart, nextWeekStart);
 
         return new AdminDashboardSummaryResult(
                 recentAuditLogs(),
@@ -68,7 +77,9 @@ public class AdminDashboardSummaryUseCase {
                         todayReservationCount(todayMeetings, todayStart, tomorrowStart),
                         inUseMeetingRoomCount(roomStatuses),
                         availableMeetingRoomCount(roomStatuses),
-                        timeSlotUsage(todayMeetings, todayStart),
+                        reservationStartUsage(todayMeetings, todayStart),
+                        timeSlotOccupancyUsage(todayMeetings, todayStart),
+                        weekdayReservationUsage(weekMeetings, weekStart, nextWeekStart),
                         siteBuildingUsage(roomStatuses)));
     }
 
@@ -115,7 +126,7 @@ public class AdminDashboardSummaryUseCase {
     private int inUseMeetingRoomCount(List<RoomStatusResult> roomStatuses) {
         return (int)
                 roomStatuses.stream()
-                        .filter(room -> room.status() == RoomAvailabilityStatus.IN_USE)
+                        .filter(room -> isCurrentlyOccupied(room.status()))
                         .count();
     }
 
@@ -126,24 +137,78 @@ public class AdminDashboardSummaryUseCase {
                         .count();
     }
 
-    private List<AdminDashboardSummaryResult.TimeSlotUsageResult> timeSlotUsage(
+    private List<AdminDashboardSummaryResult.TimeSlotUsageResult> reservationStartUsage(
             List<Meeting> meetings, Instant todayStart) {
-        // 프런트가 바로 그릴 수 있도록 오늘 24개 슬롯을 빠짐없이 내려준다.
+        // 예약 시작 빈도 그래프는 "각 슬롯에 시작한 예약 수"를 그대로 보여줘야 한다.
         return IntStream.range(0, HOURS_PER_DAY)
-                .mapToObj(hour -> slotUsage(meetings, todayStart.plusSeconds(hour * 3600L)))
+                .mapToObj(
+                        hour ->
+                                reservationStartSlotUsage(
+                                        meetings, todayStart.plusSeconds(hour * 3600L)))
                 .toList();
     }
 
-    private AdminDashboardSummaryResult.TimeSlotUsageResult slotUsage(
+    private List<AdminDashboardSummaryResult.TimeSlotUsageResult> timeSlotOccupancyUsage(
+            List<Meeting> meetings, Instant slotStart) {
+        // 상세 점유 그래프는 "슬롯과 겹치는 회의실 수"를 보여줘야 하므로 별도 집계를 사용한다.
+        return IntStream.range(0, HOURS_PER_DAY)
+                .mapToObj(
+                        hour ->
+                                occupancySlotUsage(
+                                        meetings, slotStart.plusSeconds(hour * 3600L)))
+                .toList();
+    }
+
+    private AdminDashboardSummaryResult.TimeSlotUsageResult reservationStartSlotUsage(
             List<Meeting> meetings, Instant slotStart) {
         Instant slotEnd = slotStart.plusSeconds(3600);
-        // 한 슬롯 안에 조금이라도 걸치면 해당 시간대 사용으로 본다.
+        int reservationCount =
+                (int)
+                        meetings.stream()
+                                .filter(meeting -> !meeting.scheduledAt().isBefore(slotStart))
+                                .filter(meeting -> meeting.scheduledAt().isBefore(slotEnd))
+                                .count();
+        return new AdminDashboardSummaryResult.TimeSlotUsageResult(slotStart, reservationCount);
+    }
+
+    private AdminDashboardSummaryResult.TimeSlotUsageResult occupancySlotUsage(
+            List<Meeting> meetings, Instant slotStart) {
+        Instant slotEnd = slotStart.plusSeconds(3600);
+        // 한 슬롯 안에 조금이라도 걸치면 해당 시간대 점유로 본다.
         int reservationCount =
                 (int)
                         meetings.stream()
                                 .filter(meeting -> overlaps(meeting, slotStart, slotEnd))
                                 .count();
         return new AdminDashboardSummaryResult.TimeSlotUsageResult(slotStart, reservationCount);
+    }
+
+    private List<AdminDashboardSummaryResult.WeekdayReservationUsageResult> weekdayReservationUsage(
+            List<Meeting> meetings, Instant weekStart, Instant nextWeekStart) {
+        // 요일별 분포는 "이번 주에 시작한 예약 수"를 월~일 순서로 고정해서 내려 프론트가 빈 요일도 안정적으로 그릴 수 있게 한다.
+        Map<Integer, Long> reservationCountByDay =
+                meetings.stream()
+                        .filter(meeting -> !meeting.scheduledAt().isBefore(weekStart))
+                        .filter(meeting -> meeting.scheduledAt().isBefore(nextWeekStart))
+                        .collect(
+                                Collectors.groupingBy(
+                                        meeting ->
+                                                meeting.scheduledAt()
+                                                        .atZone(KST)
+                                                        .getDayOfWeek()
+                                                        .getValue(),
+                                        Collectors.counting()));
+
+        return IntStream.rangeClosed(1, 7)
+                .mapToObj(
+                        dayOfWeek ->
+                                new AdminDashboardSummaryResult.WeekdayReservationUsageResult(
+                                        dayOfWeek,
+                                        WEEKDAY_LABELS.get(dayOfWeek - 1),
+                                        reservationCountByDay
+                                                .getOrDefault(dayOfWeek, 0L)
+                                                .intValue()))
+                .toList();
     }
 
     private List<AdminDashboardSummaryResult.SiteBuildingUsageResult> siteBuildingUsage(
@@ -180,7 +245,7 @@ public class AdminDashboardSummaryUseCase {
         int usedRooms =
                 (int)
                         rooms.stream()
-                                .filter(room -> room.status() == RoomAvailabilityStatus.IN_USE)
+                                .filter(room -> isCurrentlyOccupied(room.status()))
                                 .count();
         double usageRate = totalRooms == 0 ? 0.0 : (double) usedRooms / totalRooms;
         return new AdminDashboardSummaryResult.SiteBuildingUsageResult(
@@ -193,15 +258,26 @@ public class AdminDashboardSummaryUseCase {
                 usageRate);
     }
 
+    private boolean isCurrentlyOccupied(RoomAvailabilityStatus status) {
+        // 관리자 대시보드의 현재 분포는 "실제 회의가 진행 중" 뿐 아니라
+        // "현재 시간대에 예약이 걸려 점유 중인 회의실"까지 함께 보여준다.
+        return status == RoomAvailabilityStatus.IN_USE || status == RoomAvailabilityStatus.RESERVED;
+    }
+
     private boolean overlaps(Meeting meeting, Instant from, Instant to) {
         return meeting.scheduledAt().isBefore(to) && meeting.scheduledEndAt().isAfter(from);
     }
 
     private Instant todayStart(Instant now) {
         // 관리자 대시보드는 화면 기준 시각인 KST 자정 경계로 하루를 묶는다.
-        ZoneId kst = ZoneId.of("Asia/Seoul");
-        LocalDate today = now.atZone(kst).toLocalDate();
-        return today.atStartOfDay(kst).toInstant();
+        LocalDate today = now.atZone(KST).toLocalDate();
+        return today.atStartOfDay(KST).toInstant();
+    }
+
+    private Instant weekStart(Instant now) {
+        LocalDate today = now.atZone(KST).toLocalDate();
+        LocalDate monday = today.with(DayOfWeek.MONDAY);
+        return monday.atStartOfDay(KST).toInstant();
     }
 
     private record SiteBuildingKey(

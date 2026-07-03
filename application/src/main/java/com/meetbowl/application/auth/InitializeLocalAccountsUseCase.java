@@ -1,6 +1,7 @@
 package com.meetbowl.application.auth;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +21,9 @@ import com.meetbowl.domain.user.UserStatus;
 public class InitializeLocalAccountsUseCase {
 
     private static final String LOCAL_PASSWORD = "1234";
+    private static final String PRIMARY_AFFILIATE_NAME = "한화 시스템";
+    private static final String PRIMARY_AFFILIATE_CODE = "LOCAL-1";
+    private static final int PRIMARY_AFFILIATE_SORT_ORDER = 1;
 
     private final AffiliateRepositoryPort affiliateRepositoryPort;
     private final UserRepositoryPort userRepositoryPort;
@@ -44,31 +48,33 @@ public class InitializeLocalAccountsUseCase {
         }
 
         UUID affiliateId =
-                admin.map(User::affiliateId)
-                        .or(() -> user1.map(User::affiliateId))
-                        .or(() -> user2.map(User::affiliateId))
-                        .filter(java.util.Objects::nonNull)
-                        .orElseGet(this::createLocalAffiliate);
+                resolveAffiliateId(
+                        admin.or(() -> user1).or(() -> user2),
+                        PRIMARY_AFFILIATE_NAME,
+                        PRIMARY_AFFILIATE_CODE,
+                        PRIMARY_AFFILIATE_SORT_ORDER);
         String passwordHash = passwordEncoder.encode(LOCAL_PASSWORD);
         if (admin.isEmpty()) {
             userRepositoryPort.save(
-                    localUser("admin", "로컬 관리자", UserRole.ADMIN, affiliateId, passwordHash));
+                    localUser("admin", "한화 시스템 관리자", UserRole.ADMIN, affiliateId, passwordHash));
         }
         if (user1.isEmpty()) {
-            userRepositoryPort.save(
-                    localUser("user1", "로컬 사용자 1", UserRole.USER, affiliateId, passwordHash));
+            userRepositoryPort.save(localUser("user1", "로컬 사용자 1", UserRole.USER, affiliateId, passwordHash));
         }
         if (user2.isEmpty()) {
-            userRepositoryPort.save(
-                    localUser("user2", "로컬 사용자 2", UserRole.USER, affiliateId, passwordHash));
+            userRepositoryPort.save(localUser("user2", "로컬 사용자 2", UserRole.USER, affiliateId, passwordHash));
         }
     }
 
-    private UUID createLocalAffiliate() {
+    private UUID resolveAffiliateId(
+            java.util.Optional<User> existingUser, String name, String code, int sortOrder) {
+        return existingUser.map(User::affiliateId).filter(Objects::nonNull).orElseGet(() -> createLocalAffiliate(name, code, sortOrder));
+    }
+
+    private UUID createLocalAffiliate(String name, String code, int sortOrder) {
         Affiliate affiliate =
                 affiliateRepositoryPort.save(
-                        new Affiliate(
-                                null, "로컬 테스트 조직", "LOCAL", ReferenceStatus.ACTIVE, 1, null, null));
+                        new Affiliate(null, name, code, ReferenceStatus.ACTIVE, sortOrder, null, null));
         return affiliate.id();
     }
 

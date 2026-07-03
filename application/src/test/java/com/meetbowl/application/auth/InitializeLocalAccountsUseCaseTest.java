@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,7 +35,7 @@ class InitializeLocalAccountsUseCaseTest {
                         invocation -> {
                             Affiliate value = invocation.getArgument(0);
                             return new Affiliate(
-                                    java.util.UUID.randomUUID(),
+                                    UUID.randomUUID(),
                                     value.name(),
                                     value.code(),
                                     value.status(),
@@ -47,11 +48,20 @@ class InitializeLocalAccountsUseCaseTest {
         new InitializeLocalAccountsUseCase(affiliateRepository, userRepository, passwordEncoder)
                 .execute();
 
+        ArgumentCaptor<Affiliate> affiliateCaptor = ArgumentCaptor.forClass(Affiliate.class);
+        verify(affiliateRepository).save(affiliateCaptor.capture());
+        assertEquals("한화 시스템", affiliateCaptor.getAllValues().get(0).name());
+        assertEquals("LOCAL-1", affiliateCaptor.getAllValues().get(0).code());
+
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository, org.mockito.Mockito.times(3)).save(captor.capture());
         assertEquals(UserRole.ADMIN, captor.getAllValues().get(0).role());
         assertEquals(UserRole.USER, captor.getAllValues().get(1).role());
         assertEquals(UserRole.USER, captor.getAllValues().get(2).role());
+        assertEquals("admin", captor.getAllValues().get(0).loginId());
+        assertEquals("한화 시스템 관리자", captor.getAllValues().get(0).name());
+        assertEquals(captor.getAllValues().get(0).affiliateId(), captor.getAllValues().get(1).affiliateId());
+        assertEquals(captor.getAllValues().get(0).affiliateId(), captor.getAllValues().get(2).affiliateId());
     }
 
     @Test

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,6 +27,8 @@ import com.meetbowl.domain.meetingroom.Building;
 import com.meetbowl.domain.meetingroom.BuildingRepositoryPort;
 import com.meetbowl.domain.meetingroom.MeetingRoom;
 import com.meetbowl.domain.meetingroom.MeetingRoomRepositoryPort;
+import com.meetbowl.domain.meetingroom.RoomBlock;
+import com.meetbowl.domain.meetingroom.RoomBlockRepositoryPort;
 import com.meetbowl.domain.meetingroom.Site;
 import com.meetbowl.domain.meetingroom.SiteRepositoryPort;
 
@@ -45,18 +48,21 @@ public class GetRoomReservationsUseCase {
     private final MeetingRoomRepositoryPort meetingRoomRepositoryPort;
     private final BuildingRepositoryPort buildingRepositoryPort;
     private final SiteRepositoryPort siteRepositoryPort;
+    private final RoomBlockRepositoryPort roomBlockRepositoryPort;
 
     public GetRoomReservationsUseCase(
             MeetingRepositoryPort meetingRepositoryPort,
             MeetingAttendeeRepositoryPort meetingAttendeeRepositoryPort,
             MeetingRoomRepositoryPort meetingRoomRepositoryPort,
             BuildingRepositoryPort buildingRepositoryPort,
-            SiteRepositoryPort siteRepositoryPort) {
+            SiteRepositoryPort siteRepositoryPort,
+            RoomBlockRepositoryPort roomBlockRepositoryPort) {
         this.meetingRepositoryPort = meetingRepositoryPort;
         this.meetingAttendeeRepositoryPort = meetingAttendeeRepositoryPort;
         this.meetingRoomRepositoryPort = meetingRoomRepositoryPort;
         this.buildingRepositoryPort = buildingRepositoryPort;
         this.siteRepositoryPort = siteRepositoryPort;
+        this.roomBlockRepositoryPort = roomBlockRepositoryPort;
     }
 
     /**
@@ -65,6 +71,12 @@ public class GetRoomReservationsUseCase {
      */
     @Transactional(readOnly = true)
     public List<ReservationItemResult> getMyReservations(UUID userId, MeetingListFilter filter) {
+        return getMyReservations(userId, filter, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReservationItemResult> getMyReservations(
+            UUID userId, MeetingListFilter filter, UUID affiliateId) {
         List<Meeting> meetings =
                 switch (filter) {
                     case HOST -> meetingRepositoryPort.findByHostUserId(userId);
@@ -77,10 +89,13 @@ public class GetRoomReservationsUseCase {
 
         Map<UUID, MeetingRoom> rooms =
                 indexById(meetingRoomRepositoryPort.findAll(), MeetingRoom::id);
+        Map<UUID, Building> buildings = indexById(buildingRepositoryPort.findAll(), Building::id);
+        Map<UUID, Site> sites = indexById(siteRepositoryPort.findAll(), Site::id);
 
         return meetings.stream()
                 .filter(meeting -> meeting.meetingRoomId() != null)
                 .filter(this::isActive)
+                .filter(meeting -> matchesAffiliate(meeting, affiliateId, rooms, buildings, sites))
                 .sorted(Comparator.comparing(Meeting::scheduledAt))
                 .map(meeting -> toItem(meeting, rooms))
                 .toList();
@@ -90,6 +105,12 @@ public class GetRoomReservationsUseCase {
     @Transactional(readOnly = true)
     public List<RoomReservationsResult> getReservationBoard(
             Instant from, Instant to, UUID siteId, UUID buildingId) {
+        return getReservationBoard(from, to, siteId, buildingId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RoomReservationsResult> getReservationBoard(
+            Instant from, Instant to, UUID siteId, UUID buildingId, UUID affiliateId) {
         if (from == null || to == null) {
             throw new BusinessException(ErrorCode.COMMON_INVALID_REQUEST, "조회 시작/종료 시각은 필수입니다.");
         }
@@ -103,6 +124,7 @@ public class GetRoomReservationsUseCase {
 
         List<MeetingRoom> rooms =
                 meetingRoomRepositoryPort.findAll().stream()
+                        .filter(room -> matchesAffiliate(room, affiliateId, buildings, sites))
                         .filter(room -> buildingId == null || buildingId.equals(room.buildingId()))
                         .filter(room -> matchesSite(room, siteId, buildings))
                         .sorted(Comparator.comparing(MeetingRoom::name))
@@ -112,6 +134,10 @@ public class GetRoomReservationsUseCase {
         Map<UUID, List<Meeting>> byRoom =
                 meetingRepositoryPort.findActiveOverlapsInRooms(roomIds, from, to).stream()
                         .collect(Collectors.groupingBy(Meeting::meetingRoomId));
+        // 관리자가 막아둔 차단 구간도 같은 시간대로 묶어 회의실별로 함께 내려준다(타임라인 회색 렌더용).
+        Map<UUID, List<RoomBlock>> blocksByRoom =
+                roomBlockRepositoryPort.findByRoomIdInAndRange(roomIds, from, to).stream()
+                        .collect(Collectors.groupingBy(RoomBlock::roomId));
 
         return rooms.stream()
                 .map(
@@ -120,7 +146,8 @@ public class GetRoomReservationsUseCase {
                                         room,
                                         buildings,
                                         sites,
-                                        byRoom.getOrDefault(room.id(), List.of())))
+                                        byRoom.getOrDefault(room.id(), List.of()),
+                                        blocksByRoom.getOrDefault(room.id(), List.of())))
                 .toList();
     }
 
@@ -128,7 +155,8 @@ public class GetRoomReservationsUseCase {
             MeetingRoom room,
             Map<UUID, Building> buildings,
             Map<UUID, Site> sites,
-            List<Meeting> meetings) {
+            List<Meeting> meetings,
+            List<RoomBlock> roomBlocks) {
         Building building = buildings.get(room.buildingId());
         Site site = building == null ? null : sites.get(building.siteId());
 
@@ -145,6 +173,18 @@ public class GetRoomReservationsUseCase {
                                                 meeting.hostUserId()))
                         .toList();
 
+        List<RoomReservationsResult.Block> blocks =
+                roomBlocks.stream()
+                        .sorted(Comparator.comparing(RoomBlock::startAt))
+                        .map(
+                                block ->
+                                        new RoomReservationsResult.Block(
+                                                block.id(),
+                                                block.startAt(),
+                                                block.endAt(),
+                                                block.reason()))
+                        .toList();
+
         return new RoomReservationsResult(
                 room.id(),
                 room.name(),
@@ -154,7 +194,8 @@ public class GetRoomReservationsUseCase {
                 site == null ? null : site.name(),
                 room.buildingId(),
                 building == null ? null : building.name(),
-                reservations);
+                reservations,
+                blocks);
     }
 
     private ReservationItemResult toItem(Meeting meeting, Map<UUID, MeetingRoom> rooms) {
@@ -202,6 +243,35 @@ public class GetRoomReservationsUseCase {
         }
         Building building = buildings.get(room.buildingId());
         return building != null && siteId.equals(building.siteId());
+    }
+
+    private boolean matchesAffiliate(
+            MeetingRoom room,
+            UUID affiliateId,
+            Map<UUID, Building> buildings,
+            Map<UUID, Site> sites) {
+        if (affiliateId == null) {
+            return true;
+        }
+        Building building = buildings.get(room.buildingId());
+        Site site = building == null ? null : sites.get(building.siteId());
+        return site != null && Objects.equals(site.affiliateId(), affiliateId);
+    }
+
+    private boolean matchesAffiliate(
+            Meeting meeting,
+            UUID affiliateId,
+            Map<UUID, MeetingRoom> rooms,
+            Map<UUID, Building> buildings,
+            Map<UUID, Site> sites) {
+        if (affiliateId == null) {
+            return true;
+        }
+        MeetingRoom room = rooms.get(meeting.meetingRoomId());
+        if (room == null) {
+            return false;
+        }
+        return matchesAffiliate(room, affiliateId, buildings, sites);
     }
 
     private static <T> Map<UUID, T> indexById(List<T> items, Function<T, UUID> idExtractor) {

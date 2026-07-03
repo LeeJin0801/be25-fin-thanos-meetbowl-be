@@ -2,7 +2,9 @@ package com.meetbowl.infrastructure.persistence.meeting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,20 +22,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 import com.meetbowl.application.meeting.CreateMeetingCommand;
 import com.meetbowl.application.meeting.CreateMeetingUseCase;
 import com.meetbowl.application.meeting.MeetingAttendeeWriter;
+import com.meetbowl.application.meeting.MeetingAttendeeOverlapGuard;
+import com.meetbowl.application.meeting.MeetingExternalInviteeSyncService;
 import com.meetbowl.application.meeting.MeetingResult;
 import com.meetbowl.application.meeting.MeetingRoomReservationGuard;
+import com.meetbowl.application.meeting.SendMeetingExternalInvitationMailUseCase;
 import com.meetbowl.common.exception.BusinessException;
 import com.meetbowl.common.exception.ErrorCode;
 import com.meetbowl.domain.meetingroom.MeetingRoom;
 import com.meetbowl.domain.meetingroom.MeetingRoomRepositoryPort;
 import com.meetbowl.infrastructure.config.InfrastructureConfig;
 import com.meetbowl.infrastructure.persistence.meetingroom.JpaMeetingRoomRepositoryAdapter;
+import com.meetbowl.infrastructure.persistence.meetingroom.JpaRoomBlockRepositoryAdapter;
 import com.meetbowl.infrastructure.persistence.meetingroom.MeetingRoomJpaConfig;
 import com.meetbowl.infrastructure.persistence.meetingroom.SpringDataMeetingRoomRepository;
 
@@ -56,6 +63,7 @@ import com.meetbowl.infrastructure.persistence.meetingroom.SpringDataMeetingRoom
         })
 class MeetingReservationConcurrencyTest {
 
+    private static final UUID ORGANIZATION_ID = UUID.randomUUID();
     private static final Instant START = Instant.parse("2099-03-01T01:00:00Z");
     private static final Instant END = Instant.parse("2099-03-01T02:00:00Z");
 
@@ -80,7 +88,7 @@ class MeetingReservationConcurrencyTest {
 
     private CreateMeetingCommand command(UUID roomId, UUID hostId, Instant start, Instant end) {
         return new CreateMeetingCommand(
-                "회의", start, end, hostId, roomId, null, null, null, null, null);
+                "회의", start, end, hostId, ORGANIZATION_ID, roomId, null, null, null, null, null, null);
     }
 
     @Test
@@ -180,10 +188,25 @@ class MeetingReservationConcurrencyTest {
         MeetingRoomJpaConfig.class,
         JpaMeetingRepositoryAdapter.class,
         JpaMeetingAttendeeRepositoryAdapter.class,
+        JpaMeetingExternalInviteeRepositoryAdapter.class,
         JpaMeetingRoomRepositoryAdapter.class,
+        JpaRoomBlockRepositoryAdapter.class,
         MeetingRoomReservationGuard.class,
+        MeetingAttendeeOverlapGuard.class,
+        MeetingExternalInviteeSyncService.class,
         MeetingAttendeeWriter.class,
         CreateMeetingUseCase.class
     })
-    static class TestApplication {}
+    static class TestApplication {
+
+        @Bean
+        SendMeetingExternalInvitationMailUseCase sendMeetingExternalInvitationMailUseCase() {
+            return mock(SendMeetingExternalInvitationMailUseCase.class);
+        }
+
+        @Bean
+        Clock clock() {
+            return Clock.systemUTC();
+        }
+    }
 }

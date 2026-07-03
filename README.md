@@ -39,6 +39,14 @@ prod: flyway migrate + ddl-auto=validate
 prod: flyway migrate + ddl-auto=validate + 1회성 초기 계정(admin/user1/user2) 생성
 ```
 
+실행 역할은 `MEETBOWL_APP_ROLE`로 제어한다. 기본값은 기존 단일 배포와 같은 `all`이다.
+
+```text
+all: REST API + scheduler + RabbitMQ listener
+api: REST API 전용
+worker: scheduler + RabbitMQ listener 전용
+```
+
 로컬 MariaDB 접속 정보는 환경 변수로 덮어쓸 수 있다.
 
 ```bash
@@ -117,12 +125,13 @@ MEETBOWL_CORS_ALLOWED_ORIGIN_PATTERNS=https://app.meetbowl.com,https://*.vercel.
 ```
 
 설정하지 않으면 `localhost`와 `127.0.0.1`만 허용한다.
-GitHub Actions 배포 파이프라인은 `/meetbowl/prod/be/MEETBOWL_CORS_ALLOWED_ORIGIN_PATTERNS`
-SSM 파라미터를 읽어 이 값을 주입한다.
+운영에서는 공통 앱 설정을 `/meetbowl/prod/be`에 두고, split 전환 시 role별 override만
+`/meetbowl/prod/be-api`, `/meetbowl/prod/be-worker`에 얹는 방식을 권장한다.
+기본 CORS 값도 `/meetbowl/prod/be/MEETBOWL_CORS_ALLOWED_ORIGIN_PATTERNS`에 두면 된다.
 
 운영 배포 직후 기본 계정이 필요하면 `SPRING_PROFILES_ACTIVE=prod`로 실행한다.
 `prod`는 운영 설정을 그대로 쓰면서 `admin`, `user1`, `user2`를 `1234` 비밀번호로 채우고,
-동일 계정이 있으면 다시 만들지 않는다.
+`admin`은 `한화 시스템` 계열사에 소속되도록 만든다. 동일 계정이 있으면 다시 만들지 않는다.
 
 ## Architecture Checks
 
