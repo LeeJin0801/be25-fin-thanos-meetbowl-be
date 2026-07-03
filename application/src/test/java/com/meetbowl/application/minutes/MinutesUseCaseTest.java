@@ -2,6 +2,7 @@ package com.meetbowl.application.minutes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -130,8 +131,26 @@ class MinutesUseCaseTest {
         assertEquals(
                 fixture.organizationId, fixture.eventPublisher.publishedEvent.organizationId());
         assertEquals(fixture.reviewerUserId, fixture.eventPublisher.publishedEvent.ownerUserId());
-        assertEquals("회의록", fixture.eventPublisher.publishedEvent.title());
-        assertEquals("회의록 본문", fixture.eventPublisher.publishedEvent.content());
+        assertEquals("회의록 - 주간 회의", fixture.eventPublisher.publishedEvent.title());
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("회의 제목: 주간 회의"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("회의 시작: 2099-01-01T00:00:00Z"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("회의 종료: 2099-01-01T01:00:00Z"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("검토자: 검토자"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().contains("검토자 부서: 프로덕트팀"));
+        assertTrue(
+                fixture.eventPublisher
+                        .publishedEvent
+                        .content()
+                        .contains("승인 시각: 2099-01-01T01:00:00Z"));
+        assertTrue(fixture.eventPublisher.publishedEvent.content().endsWith("회의록 본문"));
         assertEquals(
                 fixture.meetingId, fixture.eventPublisher.publishedEvent.metadata().meetingId());
         assertEquals(fixture.now, fixture.eventPublisher.publishedEvent.metadata().approvedAt());

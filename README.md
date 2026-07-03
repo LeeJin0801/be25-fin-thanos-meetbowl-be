@@ -52,7 +52,7 @@ worker: scheduler + RabbitMQ listener 전용
 ```bash
 MEETBOWL_DB_URL=jdbc:mariadb://localhost:3306/meetbowl
 MEETBOWL_DB_USERNAME=meetbowl
-MEETBOWL_DB_PASSWORD=meetbowl
+MEETBOWL_DB_PASSWORD=local-meetbowl-password
 ```
 
 ## Flyway

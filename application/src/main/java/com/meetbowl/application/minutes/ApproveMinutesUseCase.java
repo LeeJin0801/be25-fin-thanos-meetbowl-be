@@ -24,7 +24,7 @@ import com.meetbowl.domain.minutes.MinutesRepositoryPort;
 public class ApproveMinutesUseCase {
 
     private static final String MEETING_MINUTES_DOCUMENT_TYPE = "MEETING_MINUTES";
-    private static final String TEMPORARY_MINUTES_TITLE = "회의록";
+    private static final String DEFAULT_MINUTES_TITLE = "회의록";
 
     private final MinutesRepositoryPort minutesRepositoryPort;
     private final MeetingMinutesAccessScopePort meetingMinutesAccessScopePort;
@@ -67,6 +67,12 @@ public class ApproveMinutesUseCase {
         // 클라이언트 시각은 신뢰하지 않고 서버 UTC Clock으로 승인 시각을 확정한다.
         Minutes approved = minutes.approve(command.actorUserId(), Instant.now(clock));
         Minutes saved = minutesRepositoryPort.save(approved);
+        MinutesMeetingMetadata metadata =
+                metadataAssembler.assemble(
+                        saved.meetingId(), saved.organizationId(), saved.reviewerUserId());
+        String searchableContent =
+                searchableContent(
+                        saved, metadata, minutesContentTextExtractor.extract(saved.content()));
 
         // 회의록 검색 결과가 실제 열람 가능 사용자에게만 노출되도록 참석자 기준 접근 범위를 함께 색인한다.
         // 참석자 데이터가 불완전해도 지정 검토자는 승인한 회의록을 계속 열람할 수 있어야 한다.
@@ -86,8 +92,8 @@ public class ApproveMinutesUseCase {
                         MEETING_MINUTES_DOCUMENT_TYPE,
                         saved.organizationId(),
                         saved.reviewerUserId(),
-                        TEMPORARY_MINUTES_TITLE,
-                        minutesContentTextExtractor.extract(saved.content()),
+                        documentTitle(metadata),
+                        searchableContent,
                         new DocumentIndexRequestedEvent.Metadata(
                                 saved.meetingId(),
                                 saved.approvedAt(),
@@ -101,10 +107,41 @@ public class ApproveMinutesUseCase {
                         List.of()));
         shareWithParticipants(saved, readableUserIds);
         Minutes shared = minutesRepositoryPort.save(saved.markShared(Instant.now(clock)));
-        return MinutesResult.from(
-                shared,
-                metadataAssembler.assemble(
-                        shared.meetingId(), shared.organizationId(), shared.reviewerUserId()));
+        return MinutesResult.from(shared, metadata);
+    }
+
+    private String documentTitle(MinutesMeetingMetadata metadata) {
+        if (metadata.title() == null || metadata.title().isBlank()) {
+            return DEFAULT_MINUTES_TITLE;
+        }
+        return DEFAULT_MINUTES_TITLE + " - " + metadata.title().trim();
+    }
+
+    private String searchableContent(
+            Minutes minutes, MinutesMeetingMetadata metadata, String extractedContent) {
+        StringBuilder builder = new StringBuilder();
+        appendLine(builder, "회의 제목", metadata.title());
+        appendLine(builder, "회의 시작", metadata.startedAt());
+        appendLine(builder, "회의 종료", metadata.endedAt());
+        appendLine(builder, "검토자", metadata.reviewerName());
+        appendLine(builder, "검토자 부서", metadata.reviewerDepartment());
+        appendLine(builder, "승인 시각", minutes.approvedAt());
+        if (!builder.isEmpty()) {
+            builder.append('\n');
+        }
+        builder.append(extractedContent == null ? "" : extractedContent.trim());
+        return builder.toString().trim();
+    }
+
+    private void appendLine(StringBuilder builder, String label, Object value) {
+        if (value == null) {
+            return;
+        }
+        String text = value.toString().trim();
+        if (text.isBlank()) {
+            return;
+        }
+        builder.append(label).append(": ").append(text).append('\n');
     }
 
     private void shareWithParticipants(Minutes minutes, List<UUID> readableUserIds) {

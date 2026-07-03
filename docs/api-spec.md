@@ -439,8 +439,8 @@ DELETION_SCHEDULED
 검토자 승인 전 자동 공유와 수동 공유는 금지한다.
 
 `POST /meetings/{meetingId}/minutes/approve` 성공 시 `meetbowl-be`는 승인된 회의록 본문을 담은 RabbitMQ
-`document.index.requested` 이벤트를 발행한다. 회의·참석자 테이블이 구현되기 전에는 임시 제목 `회의록`을 사용하고,
-`accessScope.userIds`에는 지정 검토자만 포함해 권한 없는 AI 검색 노출을 방지한다.
+`document.index.requested` 이벤트를 발행한다. 색인 제목에는 회의 제목을 포함하고, 색인 본문 앞에는 회의 제목·시작/종료 시각·검토자·승인 시각을
+검색 가능한 평문 메타데이터로 붙인다. `accessScope.userIds`에는 회의 참석자와 지정 검토자를 포함해 권한 없는 AI 검색 노출을 방지한다.
 문서 타입 분리를 위해 회의록 이벤트에는 `metadata.meetingId`, `metadata.approvedAt`를 함께 담는다.
 승인이 완료되면 회의 참여자에게 `MINUTES_SHARE` 내부 메일을 자동 발송한다. 메일 발신자는 승인자이며,
 메일 도메인의 자기 자신 발송 금지 규칙 때문에 승인자는 자동 수신자에서 제외한다.
